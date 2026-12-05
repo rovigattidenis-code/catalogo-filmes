@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de Filmes</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header>
+    <h1>Catálogo de Filmes</h1>
+    <nav>
+      <button class="botao-aba" data-aba="sugestoes">⭐ Sugestões</button>
+      <button class="botao-aba" data-aba="catalogo">🎬 Catálogo</button>
+      <button class="botao-aba" data-aba="meus">✅ Meus filmes</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="aba-sugestoes"><p>Sugestões aparecem aqui.</p></section>
+    <section id="aba-catalogo"><p>Catálogo aparece aqui.</p></section>
+    <section id="aba-meus"><p>Seus filmes aparecem aqui.</p></section>
+  </main>
+
+  <dialog id="detalhe"></dialog>
+
+  <footer>
+    <p>Dados de onde assistir: JustWatch</p>
+    <p>Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="js/armazenamento.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/sugestoes.js"></script>
+  <script src="js/telas.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

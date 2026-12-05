@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Testes</title>
+  <style>
+    body { background: #0f1115; color: #e8e8ea; font-family: system-ui, Arial, sans-serif; padding: 24px; }
+    .ok { color: #4caf50; }
+    .falhou { color: #ff5252; }
+  </style>
+</head>
+<body>
+  <h1>Testes</h1>
+  <ul id="resultado"></ul>
+  <p id="resumo"></p>
+
+  <script src="testes/mini-teste.js"></script>
+  <script>
+    // localStorage falso e chave de mentira ANTES do app: os testes
+    // nunca apagam a sua lista de verdade.
+    Object.defineProperty(window, 'localStorage', { value: criarLocalStorageFalso(), configurable: true });
+    var CONFIG = { TMDB_CHAVE: 'teste' };
+  </script>
+  <script src="js/armazenamento.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/sugestoes.js"></script>
+  <script src="testes/exemplo.teste.js"></script>
+  <script>
+    executarTestes(function (ok, nome, erro) {
+      var li = document.createElement('li');
+      li.className = ok ? 'ok' : 'falhou';
+      li.textContent = (ok ? '✔ ' : '✘ ') + nome + (ok ? '' : ' -> ' + erro.message);
+      document.getElementById('resultado').appendChild(li);
+    }).then(function (falhas) {
+      document.getElementById('resumo').textContent =
+        falhas === 0 ? 'Todos os testes passaram.' : falhas + ' teste(s) falharam.';
+    });
+  </script>
+</body>
+</html>

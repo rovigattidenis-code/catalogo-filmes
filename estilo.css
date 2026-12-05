@@ -1,0 +1,70 @@
+/* Tema escuro, com os pôsteres como destaque. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #0f1115;
+  color: #e8e8ea;
+  font-family: system-ui, Arial, sans-serif;
+}
+
+header {
+  padding: 16px 24px;
+  background: #171a21;
+  border-bottom: 1px solid #262b36;
+}
+
+h1 { margin: 0 0 12px; font-size: 1.4rem; }
+
+nav { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.botao-aba {
+  padding: 8px 16px;
+  border: 1px solid #262b36;
+  border-radius: 999px;
+  background: #1f232d;
+  color: #c9ccd3;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.botao-aba:hover { background: #2a2f3b; }
+.botao-aba.ativa {
+  background: #e50914;
+  border-color: #e50914;
+  color: #fff;
+  font-weight: bold;
+}
+
+main { padding: 24px; }
+
+/* Grade de pôsteres */
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+}
+.grade img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #1f232d;
+}
+
+dialog {
+  max-width: 700px;
+  width: 90%;
+  background: #171a21;
+  color: #e8e8ea;
+  border: 1px solid #262b36;
+  border-radius: 12px;
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+
+footer {
+  padding: 16px 24px;
+  border-top: 1px solid #262b36;
+  color: #8b909c;
+  font-size: 0.85rem;
+}
+footer p { margin: 4px 0; }
