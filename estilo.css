@@ -511,6 +511,9 @@ footer p { margin: 4px 0; }
 @media (max-width: 720px) {
   header { flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 12px; padding-bottom: 12px; }
   #vitrine[hidden] + main { padding-top: 124px; }
+  /* O cabeçalho fica mais alto no celular: a vitrine vazia e o erro descem junto. */
+  #vitrine:empty { height: 124px; }
+  .vitrine-erro { padding-top: 136px; }
 
   .destaque { height: 82vh; }
   .destaque::after {

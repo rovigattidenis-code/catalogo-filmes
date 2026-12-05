@@ -66,7 +66,7 @@ function criarDestaque(filme, posicao, outros) {
 
   const sinopse = document.createElement('p');
   sinopse.className = 'destaque-sinopse';
-  sinopse.textContent = filme.overview;
+  sinopse.textContent = filme.overview || 'Sem sinopse disponível.';
   texto.appendChild(sinopse);
 
   const botao = document.createElement('button');
