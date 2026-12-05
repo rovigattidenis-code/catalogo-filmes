@@ -1,146 +1,543 @@
-/* Tema escuro, com os pôsteres como destaque. */
+/* ============================================================
+   Visual estilo streaming: fundo escuro, pôsteres em destaque.
+   Marca própria: a grade de mosaico no destaque do topo.
+   ============================================================ */
+
+/* ---------- Cores, fontes e medidas (mude aqui para mudar tudo) ---------- */
+:root {
+  --fundo: #06090c;          /* preto-azulado, como o fundo de um pôster */
+  --superficie: #121820;     /* campos, janelas */
+  --superficie-2: #1d2630;   /* botões secundários, hover */
+  --linha: rgba(255, 255, 255, 0.12);
+  --texto: #f2f2f0;
+  --apagado: #94a0ab;
+  --vermelho: #e50914;
+  --vermelho-escuro: #b20710;
+
+  --fonte: 'Archivo', 'Arial Narrow', Arial, sans-serif;
+  --margem: clamp(16px, 4vw, 56px); /* espaço das laterais da página */
+  --cartao: clamp(128px, 14vw, 180px); /* largura dos pôsteres nas fileiras */
+}
+
 * { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  background: #0f1115;
-  color: #e8e8ea;
-  font-family: system-ui, Arial, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* Títulos usam a Archivo "larga" e pesada, como o título de um pôster. */
+h1, h2, h3 {
+  font-stretch: 112%;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+button { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--texto);
+  outline-offset: 3px;
+}
+
+/* ---------- Cabeçalho fixo ---------- */
 header {
-  padding: 16px 24px;
-  background: #171a21;
-  border-bottom: 1px solid #262b36;
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 4vw, 48px);
+  padding: 18px var(--margem);
+  background: linear-gradient(to bottom, rgba(6, 9, 12, 0.85), transparent);
+  transition: background-color 0.3s;
+}
+header.rolou { background-color: var(--fundo); }
+
+.logo {
+  margin: 0;
+  color: var(--vermelho);
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  font-stretch: 125%;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
 }
 
-h1 { margin: 0 0 12px; font-size: 1.4rem; }
-
-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+nav { display: flex; gap: clamp(12px, 2.5vw, 28px); flex-wrap: wrap; }
 
 .botao-aba {
-  padding: 8px 16px;
-  border: 1px solid #262b36;
-  border-radius: 999px;
-  background: #1f232d;
-  color: #c9ccd3;
-  font-size: 1rem;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--apagado);
+  font-size: 0.9375rem;
   cursor: pointer;
+  transition: color 0.2s;
 }
-.botao-aba:hover { background: #2a2f3b; }
+.botao-aba:hover { color: var(--texto); }
 .botao-aba.ativa {
-  background: #e50914;
-  border-color: #e50914;
-  color: #fff;
-  font-weight: bold;
+  color: var(--texto);
+  font-weight: 700;
+  border-bottom-color: var(--vermelho);
 }
 
-main { padding: 24px; }
+/* ---------- Destaque do topo (o mosaico) ---------- */
+.destaque {
+  position: relative;
+  height: min(88vh, 820px);
+  min-height: 520px;
+  overflow: hidden;
+  isolation: isolate;
+}
 
-/* Grade de pôsteres */
+.destaque-fundo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  filter: saturate(0.8) contrast(1.05);
+  z-index: -2;
+}
+
+/* Sombras: escurecem à esquerda (para ler o texto) e embaixo (para unir com a página). */
+.destaque::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgba(6, 9, 12, 0.92) 0%, rgba(6, 9, 12, 0.55) 38%, transparent 70%),
+    linear-gradient(to top, var(--fundo) 0%, transparent 35%);
+}
+
+/* A grade: 12 colunas x 6 linhas de linhas finas, como no pôster. */
+.mosaico {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  background-image:
+    linear-gradient(to right, var(--linha) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--linha) 1px, transparent 1px);
+  background-size: calc(100% / 12) calc(100% / 6);
+  /* A grade some aos poucos embaixo, junto com a imagem. */
+  -webkit-mask-image: linear-gradient(to top, transparent 4%, #000 30%);
+  mask-image: linear-gradient(to top, transparent 4%, #000 30%);
+}
+
+/* Cada peça ocupa uma casa da grade e mostra um recorte do rosto do pôster. */
+.peca {
+  position: relative;
+  padding: 0;
+  border: 0;
+  margin: 1px 0 0 1px; /* deixa a linha da grade aparecer */
+  background: var(--superficie);
+  overflow: hidden;
+  cursor: pointer;
+  animation: peca-surge 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.peca img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transition: transform 0.4s;
+}
+.peca:hover img { transform: scale(1.08); }
+.peca:focus-visible { outline-offset: -2px; z-index: 1; }
+
+/* Onde cada peça fica (coluna / linha) e quando aparece. */
+.peca:nth-child(1) { grid-area: 1 / 8;  animation-delay: 0.15s; }
+.peca:nth-child(2) { grid-area: 2 / 10; animation-delay: 0.3s; }
+.peca:nth-child(3) { grid-area: 2 / 12; animation-delay: 0.45s; }
+.peca:nth-child(4) { grid-area: 4 / 8;  animation-delay: 0.6s; }
+.peca:nth-child(5) { grid-area: 4 / 11; animation-delay: 0.75s; }
+
+@keyframes peca-surge {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); }
+  to   { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+.destaque-texto {
+  position: absolute;
+  left: var(--margem);
+  bottom: clamp(48px, 12vh, 120px);
+  width: min(560px, 90vw);
+}
+
+.destaque-selo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-weight: 600;
+}
+.selo-top {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 34px;
+  padding-top: 2px;
+  border-radius: 2px;
+  background: var(--vermelho);
+  font-size: 0.6875rem;
+  font-weight: 900;
+  font-stretch: 75%;
+  line-height: 0.95;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.destaque-titulo {
+  margin: 0 0 14px;
+  font-size: clamp(2.75rem, 7vw, 6rem);
+  font-stretch: 125%;
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.5);
+}
+.destaque-titulo.longo { font-size: clamp(2rem, 4.6vw, 4rem); }
+
+.destaque-info,
+.detalhe-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 12px;
+  color: var(--apagado);
+  font-weight: 600;
+}
+
+.destaque-sinopse {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0 0 24px;
+  max-width: 48ch;
+  font-size: 1.0625rem;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+.vitrine-erro { padding: 120px var(--margem) 0; }
+
+/* ---------- Conteúdo das abas ---------- */
+main { padding: 8px var(--margem) 48px; }
+/* Sem a vitrine (outras abas), o conteúdo desce para não ficar sob o cabeçalho. */
+#vitrine[hidden] + main { padding-top: 112px; }
+/* Enquanto a vitrine carrega, ela guarda o espaço do cabeçalho. */
+#vitrine:empty { height: 96px; }
+
+/* ---------- Botões ---------- */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--superficie-2);
+  color: var(--texto);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.botao:hover { background: #2a3541; }
+
+/* Ação principal: branco sólido, como o botão "assistir" dos streamings. */
+.botao-primario {
+  padding: 12px 28px;
+  background: var(--texto);
+  color: var(--fundo);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.botao-primario:hover { background: rgba(242, 242, 240, 0.78); }
+
+/* ---------- Filtros e mensagens ---------- */
+.filtros { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.filtros input,
+.filtros select {
+  padding: 10px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  background: var(--superficie);
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 1rem;
+}
+.filtros input { flex: 1; min-width: 220px; }
+.filtros input:focus,
+.filtros select:focus { border-color: var(--apagado); outline: none; }
+.filtros select:disabled { opacity: 0.45; }
+
+.nota-filtros { margin: 0 0 14px; color: var(--apagado); font-size: 0.9375rem; }
+.erro { color: #ff8a8a; }
+.carregar-mais { display: flex; margin: 32px auto 0; }
+
+/* Convite quando ainda não há sugestões. */
+.convite {
+  max-width: 560px;
+  padding: 40px 0 16px;
+}
+.convite h2 { margin: 0 0 8px; font-size: 1.75rem; }
+.convite p { margin: 0 0 24px; color: var(--apagado); font-size: 1.0625rem; }
+
+/* ---------- Cartões de filme ---------- */
 .grade {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 16px;
+  gap: 28px 14px;
 }
-.grade img {
+
+.cartao {
+  position: relative;
+  cursor: pointer;
+  outline: none;
+}
+.cartao > img,
+.sem-poster {
+  display: block;
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  border-radius: 8px;
-  background: #1f232d;
+  border-radius: 4px;
+  background: var(--superficie);
+  transition: transform 0.25s, box-shadow 0.25s;
 }
-
-dialog {
-  max-width: 700px;
-  width: 90%;
-  background: #171a21;
-  color: #e8e8ea;
-  border: 1px solid #262b36;
-  border-radius: 12px;
+.cartao:hover > img,
+.cartao:hover .sem-poster,
+.cartao:focus-visible > img,
+.cartao:focus-visible .sem-poster {
+  transform: scale(1.05);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
 }
-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+.cartao:focus-visible > img,
+.cartao:focus-visible .sem-poster { outline: 2px solid var(--texto); outline-offset: 2px; }
 
-footer {
-  padding: 16px 24px;
-  border-top: 1px solid #262b36;
-  color: #8b909c;
-  font-size: 0.85rem;
-}
-footer p { margin: 4px 0; }
-
-/* Catálogo */
-.botao {
-  padding: 8px 16px;
-  border: 1px solid #262b36;
-  border-radius: 8px;
-  background: #1f232d;
-  color: #e8e8ea;
-  font-size: 1rem;
-  cursor: pointer;
-}
-.botao:hover { background: #2a2f3b; }
-
-.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.filtros input, .filtros select {
-  padding: 8px 12px;
-  border: 1px solid #262b36;
-  border-radius: 8px;
-  background: #1f232d;
-  color: #e8e8ea;
-  font-size: 1rem;
-}
-.filtros input { flex: 1; min-width: 200px; }
-.filtros select:disabled { opacity: 0.5; }
-.nota-filtros { margin: 0 0 12px; color: #8b909c; font-size: 0.9rem; }
-.erro { color: #ff8a8a; }
-.carregar-mais { display: block; margin: 24px auto 0; }
-
-.cartao { cursor: pointer; }
-.cartao:focus-visible { outline: 2px solid #e50914; outline-offset: 2px; border-radius: 8px; }
-.cartao:hover img { filter: brightness(1.15); }
 .sem-poster {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 2 / 3;
-  padding: 8px;
-  border-radius: 8px;
-  background: #1f232d;
-  color: #c9ccd3;
+  padding: 12px;
+  color: var(--apagado);
+  font-weight: 700;
   text-align: center;
 }
-.titulo-cartao { margin: 6px 0 4px; font-size: 0.9rem; }
+
+.titulo-cartao {
+  margin: 10px 0 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
 .servicos { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.logo-servico { width: 28px; height: 28px; border-radius: 6px; }
+.logo-servico { width: 26px; height: 26px; border-radius: 6px; }
 .etiqueta-servico {
   padding: 2px 8px;
   border-radius: 999px;
-  background: #2a2f3b;
-  font-size: 0.8rem;
+  background: var(--superficie-2);
+  font-size: 0.75rem;
 }
-.fora-streaming { color: #8b909c; font-size: 0.8rem; }
-/* Os logos dentro da grade não devem herdar o estilo dos pôsteres */
-.grade .logo-servico { width: 28px; aspect-ratio: auto; }
+.fora-streaming { color: var(--apagado); font-size: 0.8125rem; }
 
-/* Sugestões: fileira horizontal por filme de origem */
-.grupo-sugestoes { margin-bottom: 28px; }
-.grupo-sugestoes h2 { margin: 0 0 12px; font-size: 1.2rem; }
-.fileira { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
-.fileira .cartao { flex: 0 0 150px; }
-.fileira img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; background: #1f232d; }
-.fileira .logo-servico { width: 28px; aspect-ratio: auto; }
+/* ---------- Fileiras horizontais (sugestões e Top 10) ---------- */
+.grupo-sugestoes { margin-bottom: 40px; }
+.grupo-sugestoes h2 {
+  margin: 0 0 14px;
+  color: var(--apagado);
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+  font-weight: 700;
+}
+.grupo-sugestoes h2 em { color: var(--texto); font-style: normal; font-weight: 800; }
 
-/* Detalhe */
-dialog .fechar { float: right; }
-.detalhe-corpo { display: flex; gap: 16px; flex-wrap: wrap; clear: both; }
-.detalhe-poster { width: 220px; max-width: 100%; border-radius: 8px; align-self: flex-start; }
-.detalhe-texto { flex: 1; min-width: 240px; }
-.detalhe-texto h2 { margin-top: 0; }
-.detalhe-info { color: #8b909c; }
-.avaliacao { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
-.botao-avaliacao.ativo { background: #e50914; border-color: #e50914; color: #fff; font-weight: bold; }
+.fileira {
+  display: flex;
+  gap: 12px;
+  margin: 0 calc(var(--margem) * -1);
+  padding: 12px var(--margem) 16px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--margem);
+  scrollbar-width: thin;
+  scrollbar-color: var(--superficie-2) transparent;
+  list-style: none;
+}
+.fileira > * { scroll-snap-align: start; }
+.fileira .cartao { flex: 0 0 var(--cartao); }
 
-/* Aba Meus filmes */
-.acoes-cartao { display: flex; gap: 6px; margin-top: 6px; }
-#aba-meus h2 { margin: 20px 0 10px; font-size: 1.1rem; }
+/* Top 10: número grande vazado atrás do pôster. */
+#vitrine .top10 { padding: 0 var(--margem); margin-top: -24px; position: relative; }
+#vitrine .top10 h2 { color: var(--texto); }
+.top-item {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+}
+.top-numero {
+  margin-right: -0.14em;
+  color: var(--fundo);
+  font-size: calc(var(--cartao) * 1.05);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: 0.78;
+  letter-spacing: -0.08em;
+  -webkit-text-stroke: 3px #5d6873;
+  user-select: none;
+}
+.top-item .cartao { flex: 0 0 calc(var(--cartao) * 0.85); width: calc(var(--cartao) * 0.85); }
+.top-item .titulo-cartao,
+.top-item .servicos { display: none; }
+
+/* ---------- Janela de detalhe ---------- */
+dialog {
+  width: min(860px, 94vw);
+  max-height: 92vh;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+dialog[open] { animation: janela-abre 0.25s ease-out; }
+@keyframes janela-abre {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+}
+
+.fechar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(6, 9, 12, 0.8);
+  color: var(--texto);
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+.fechar:hover { background: var(--fundo); }
+
+.detalhe-carregando { padding: 72px 32px; color: var(--apagado); }
+
+.detalhe-banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 200px;
+  aspect-ratio: 16 / 8;
+  overflow: hidden;
+}
+.detalhe-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+.detalhe-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--superficie) 0%, transparent 60%);
+}
+.detalhe-banner h2 {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0 32px 8px;
+  font-size: clamp(1.75rem, 4.5vw, 3rem);
+  font-stretch: 125%;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
+}
+
+.detalhe-texto { padding: 12px 32px 32px; }
+.detalhe-texto > p { max-width: 68ch; }
+.detalhe-texto h3 { margin: 24px 0 10px; font-size: 1rem; color: var(--apagado); }
+.detalhe-texto .logo-servico { width: 36px; height: 36px; }
+
+.avaliacao { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+.botao-avaliacao { border: 1px solid var(--linha); }
+.botao-avaliacao.ativo {
+  background: var(--vermelho);
+  border-color: var(--vermelho);
+  color: #fff;
+}
+.botao-avaliacao.ativo:hover { background: var(--vermelho-escuro); }
+
+/* ---------- Aba Meus filmes ---------- */
+#aba-meus h2 { margin: 36px 0 14px; font-size: 1.375rem; }
+.acoes-cartao { display: flex; gap: 6px; margin-top: 8px; }
+.acoes-cartao .botao { padding: 6px 10px; font-size: 0.8125rem; }
+
+/* ---------- Rodapé ---------- */
+footer {
+  padding: 28px var(--margem) 40px;
+  color: var(--apagado);
+  font-size: 0.8125rem;
+}
+footer p { margin: 4px 0; }
+
+/* ---------- Telas pequenas ---------- */
+@media (max-width: 720px) {
+  header { flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+  #vitrine[hidden] + main { padding-top: 124px; }
+
+  .destaque { height: 82vh; }
+  .destaque::after {
+    background:
+      linear-gradient(to top, var(--fundo) 8%, rgba(6, 9, 12, 0.7) 50%, rgba(6, 9, 12, 0.2) 100%);
+  }
+  /* No celular a grade fica com 6 colunas e as peças mudam de lugar. */
+  .mosaico { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(9, 1fr); background-size: calc(100% / 6) calc(100% / 9); }
+  .peca:nth-child(1) { grid-area: 2 / 5; }
+  .peca:nth-child(2) { grid-area: 3 / 2; }
+  .peca:nth-child(3) { grid-area: 4 / 6; }
+  .peca:nth-child(4) { grid-area: 4 / 3; }
+  .peca:nth-child(5) { display: none; }
+
+  .destaque-texto { bottom: 40px; }
+  #vitrine .top10 { margin-top: 0; }
+  .destaque-sinopse { -webkit-line-clamp: 2; font-size: 1rem; }
+  .detalhe-banner h2 { padding: 0 20px 6px; }
+  .detalhe-texto { padding: 8px 20px 24px; }
+  .grade { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+}
+
+/* Quem pede menos movimento no sistema não vê animações. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

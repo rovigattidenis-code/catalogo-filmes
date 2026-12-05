@@ -6,6 +6,8 @@ function mostrarAba(nome) {
   document.querySelectorAll('.botao-aba').forEach(function (botao) {
     botao.classList.toggle('ativa', botao.dataset.aba === nome);
   });
+  // O destaque do topo e o Top 10 só aparecem na aba Sugestões.
+  document.getElementById('vitrine').hidden = nome !== 'sugestoes';
 }
 
 // ---------- Mensagens de erro ----------
@@ -144,8 +146,9 @@ async function abrirDetalhe(id) {
 
   janela.textContent = '';
   const fechar = document.createElement('button');
-  fechar.className = 'botao fechar';
-  fechar.textContent = 'Fechar';
+  fechar.className = 'fechar';
+  fechar.textContent = '✕';
+  fechar.setAttribute('aria-label', 'Fechar');
   fechar.addEventListener('click', function () { janela.close(); });
   // Ao fechar, se algo foi marcado e a aba Sugestões está aberta, atualiza as sugestões.
   janela.onclose = function () {
@@ -156,6 +159,7 @@ async function abrirDetalhe(id) {
   janela.appendChild(fechar);
 
   const conteudo = document.createElement('div');
+  conteudo.className = 'detalhe-carregando';
   conteudo.textContent = 'Carregando...';
   janela.appendChild(conteudo);
   if (!janela.open) janela.showModal();
@@ -175,29 +179,35 @@ function montarDetalhe(conteudo, filme) {
   conteudo.textContent = '';
   conteudo.className = 'detalhe-corpo';
 
-  const endereco = urlImagem(filme.poster_path, 'w500');
+  // No topo: a imagem larga do filme com o título por cima (ou o pôster, se não houver).
+  const banner = document.createElement('div');
+  banner.className = 'detalhe-banner';
+  const endereco = urlImagem(filme.backdrop_path, 'w1280') || urlImagem(filme.poster_path, 'w500');
   if (endereco) {
     const imagem = document.createElement('img');
-    imagem.className = 'detalhe-poster';
     imagem.src = endereco;
-    imagem.alt = 'Pôster de ' + filme.title;
-    conteudo.appendChild(imagem);
+    imagem.alt = '';
+    banner.appendChild(imagem);
   }
+  const titulo = document.createElement('h2');
+  titulo.textContent = filme.title;
+  banner.appendChild(titulo);
+  conteudo.appendChild(banner);
 
   const texto = document.createElement('div');
   texto.className = 'detalhe-texto';
   conteudo.appendChild(texto);
-
-  const titulo = document.createElement('h2');
-  titulo.textContent = filme.title;
-  texto.appendChild(titulo);
 
   const ano = (filme.release_date || '').slice(0, 4);
   const generos = (filme.genres || []).map(function (g) { return g.name; }).join(', ');
   const infos = [ano, generos, formatarDuracao(filme.runtime), formatarNota(filme.vote_average)];
   const linhaInfo = document.createElement('p');
   linhaInfo.className = 'detalhe-info';
-  linhaInfo.textContent = infos.filter(function (i) { return i; }).join(' · ');
+  infos.filter(function (i) { return i; }).forEach(function (parte) {
+    const item = document.createElement('span');
+    item.textContent = parte;
+    linhaInfo.appendChild(item);
+  });
   texto.appendChild(linhaInfo);
 
   const sinopse = document.createElement('p');

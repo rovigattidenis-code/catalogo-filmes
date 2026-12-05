@@ -4,17 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catálogo de Filmes</title>
+  <!-- Fonte Archivo (Google Fonts). Sem internet, o navegador usa uma fonte parecida. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-  <header>
-    <h1>Catálogo de Filmes</h1>
-    <nav>
-      <button class="botao-aba" data-aba="sugestoes">⭐ Sugestões</button>
-      <button class="botao-aba" data-aba="catalogo">🎬 Catálogo</button>
-      <button class="botao-aba" data-aba="meus">✅ Meus filmes</button>
+  <header id="topo">
+    <h1 class="logo">Catálogo</h1>
+    <nav aria-label="Abas">
+      <button class="botao-aba" data-aba="sugestoes">Sugestões</button>
+      <button class="botao-aba" data-aba="catalogo">Catálogo</button>
+      <button class="botao-aba" data-aba="meus">Meus filmes</button>
     </nav>
   </header>
+
+  <!-- Destaque do topo e Top 10: aparecem só na aba Sugestões -->
+  <section id="vitrine" aria-label="Em alta no streaming"></section>
 
   <main>
     <section id="aba-sugestoes"><p>Sugestões aparecem aqui.</p></section>
@@ -37,6 +44,7 @@
   <script src="js/tela-catalogo.js"></script>
   <script src="js/tela-meus-filmes.js"></script>
   <script src="js/tela-sugestoes.js"></script>
+  <script src="js/tela-vitrine.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

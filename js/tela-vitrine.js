@@ -1,0 +1,116 @@
+// ---------- Vitrine: destaque do topo e Top 10 (aparecem só na aba Sugestões) ----------
+
+// Cria um botão com o recorte de uma cena do filme (uma "peça" do mosaico).
+function criarPecaDoMosaico(filme) {
+  const peca = document.createElement('button');
+  peca.className = 'peca';
+  peca.setAttribute('aria-label', 'Ver detalhes de ' + filme.title);
+  const imagem = document.createElement('img');
+  imagem.src = urlImagem(filme.backdrop_path, 'w300');
+  imagem.alt = '';
+  peca.appendChild(imagem);
+  peca.addEventListener('click', function () { abrirDetalhe(filme.id); });
+  return peca;
+}
+
+// O grande destaque: imagem do filme nº 1 com a grade de mosaico por cima.
+// outros: filmes cujas cenas aparecem nas casas da grade.
+function criarDestaque(filme, outros) {
+  const destaque = document.createElement('div');
+  destaque.className = 'destaque';
+
+  const fundo = document.createElement('img');
+  fundo.className = 'destaque-fundo';
+  fundo.src = urlImagem(filme.backdrop_path, 'original');
+  fundo.alt = '';
+  destaque.appendChild(fundo);
+
+  // A grade (as linhas finas) e as peças com cenas de outros filmes.
+  const mosaico = document.createElement('div');
+  mosaico.className = 'mosaico';
+  outros.forEach(function (outro) { mosaico.appendChild(criarPecaDoMosaico(outro)); });
+  destaque.appendChild(mosaico);
+
+  const texto = document.createElement('div');
+  texto.className = 'destaque-texto';
+
+  const selo = document.createElement('p');
+  selo.className = 'destaque-selo';
+  selo.innerHTML = '<span class="selo-top">Top 10</span> Nº 1 no streaming hoje';
+  texto.appendChild(selo);
+
+  const titulo = document.createElement('h2');
+  titulo.className = 'destaque-titulo';
+  if (filme.title.length > 18) titulo.classList.add('longo'); // nomes compridos ficam menores
+  titulo.textContent = filme.title;
+  texto.appendChild(titulo);
+
+  const info = document.createElement('p');
+  info.className = 'destaque-info';
+  const ano = (filme.release_date || '').slice(0, 4);
+  [ano, formatarNota(filme.vote_average)].forEach(function (parte) {
+    if (!parte) return;
+    const item = document.createElement('span');
+    item.textContent = parte;
+    info.appendChild(item);
+  });
+  texto.appendChild(info);
+
+  const sinopse = document.createElement('p');
+  sinopse.className = 'destaque-sinopse';
+  sinopse.textContent = filme.overview;
+  texto.appendChild(sinopse);
+
+  const botao = document.createElement('button');
+  botao.className = 'botao botao-primario';
+  botao.textContent = 'Ver detalhes';
+  botao.addEventListener('click', function () { abrirDetalhe(filme.id); });
+  texto.appendChild(botao);
+
+  destaque.appendChild(texto);
+  return destaque;
+}
+
+// Fileira "Top 10" com os números grandes ao lado de cada pôster.
+function criarTop10(filmes) {
+  const bloco = document.createElement('div');
+  bloco.className = 'grupo-sugestoes top10';
+
+  const titulo = document.createElement('h2');
+  titulo.textContent = 'Top 10 no streaming hoje';
+  bloco.appendChild(titulo);
+
+  const fileira = document.createElement('ol');
+  fileira.className = 'fileira';
+  filmes.forEach(function (filme, posicao) {
+    const item = document.createElement('li');
+    item.className = 'top-item';
+    const numero = document.createElement('span');
+    numero.className = 'top-numero';
+    numero.setAttribute('aria-hidden', 'true'); // a lista <ol> já informa a posição
+    numero.textContent = posicao + 1;
+    item.append(numero, criarCartaoFilme(filme));
+    fileira.appendChild(item);
+  });
+  bloco.appendChild(fileira);
+  return bloco;
+}
+
+// Busca os filmes em alta e monta a vitrine.
+async function renderizarVitrine() {
+  const vitrine = document.getElementById('vitrine');
+  try {
+    const filmes = await obterEmAlta();
+    const comImagens = filmes.filter(function (f) { return f.backdrop_path && f.poster_path; });
+    if (comImagens.length === 0) return;
+    vitrine.textContent = '';
+    vitrine.appendChild(criarDestaque(comImagens[0], comImagens.slice(1, 6)));
+    vitrine.appendChild(criarTop10(filmes.slice(0, 10)));
+  } catch (erro) {
+    const caixa = document.createElement('div');
+    caixa.className = 'vitrine-erro';
+    vitrine.textContent = '';
+    vitrine.appendChild(caixa);
+    mostrarErro(caixa, erro, renderizarVitrine);
+  }
+}

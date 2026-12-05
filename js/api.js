@@ -179,6 +179,33 @@ async function descobrirFilmes({ servicoIds, generoId, pagina }) {
   return { filmes: dados.results, totalPaginas: Math.min(dados.total_pages, 500) };
 }
 
+// Filmes mais populares no streaming do Brasil hoje (com cache de 24h).
+// Usado no destaque do topo e no Top 10.
+async function obterEmAlta() {
+  const guardado = lerCache('emAlta');
+  if (guardado !== null) return guardado;
+  const dados = await chamarTmdb('/discover/movie', {
+    watch_region: 'BR',
+    with_watch_monetization_types: 'flatrate|free|ads',
+    sort_by: 'popularity.desc',
+    page: 1
+  });
+  // Guarda só os campos que a tela usa.
+  const filmes = dados.results.map(function (f) {
+    return {
+      id: f.id,
+      title: f.title,
+      overview: f.overview,
+      poster_path: f.poster_path,
+      backdrop_path: f.backdrop_path,
+      release_date: f.release_date,
+      vote_average: f.vote_average
+    };
+  });
+  salvarCache('emAlta', filmes);
+  return filmes;
+}
+
 // Busca filmes pelo texto digitado.
 async function buscarFilmes(texto, pagina) {
   const dados = await chamarTmdb('/search/movie', { query: texto, page: pagina });

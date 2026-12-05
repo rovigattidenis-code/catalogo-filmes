@@ -37,10 +37,14 @@ async function renderizarSugestoes() {
 
   if (!meusFilmes.some(function (f) { return f.avaliacao === 'gostei'; })) {
     secao.textContent = '';
+    const caixa = document.createElement('div');
+    caixa.className = 'convite';
+    const chamada = document.createElement('h2');
+    chamada.textContent = 'Suas sugestões aparecem aqui';
     const aviso = document.createElement('p');
     aviso.textContent = 'Marque filmes que você já viu no Catálogo para receber sugestões.';
     const botao = document.createElement('button');
-    botao.className = 'botao';
+    botao.className = 'botao botao-primario';
     botao.textContent = 'Ir para o Catálogo';
     botao.addEventListener('click', function () {
       mostrarAba('catalogo');
@@ -49,7 +53,8 @@ async function renderizarSugestoes() {
         iniciarCatalogo();
       }
     });
-    secao.append(aviso, botao);
+    caixa.append(chamada, aviso, botao);
+    secao.appendChild(caixa);
     return;
   }
 
