@@ -177,7 +177,7 @@ async function abrirDetalhe(id) {
 // Monta o conteúdo da janela de detalhe.
 function montarDetalhe(conteudo, filme) {
   conteudo.textContent = '';
-  conteudo.className = 'detalhe-corpo';
+  conteudo.className = ''; // tira o estilo de "Carregando..." (classe detalhe-carregando)
 
   // No topo: a imagem larga do filme com o título por cima (ou o pôster, se não houver).
   const banner = document.createElement('div');

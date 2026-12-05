@@ -318,3 +318,37 @@ teste('salvarCache nunca lança erro, mesmo se continuar sem espaço', function 
     localStorage.setItem = original;
   }
 });
+
+teste('obterEmAlta monta a busca e guarda só os campos que a tela usa', async function () {
+  localStorage.removeItem('cache:emAlta');
+  const urls = [];
+  const json = {
+    results: [{
+      id: 1, title: 'A', overview: 'S', poster_path: '/p.jpg', backdrop_path: '/b.jpg',
+      release_date: '2024-01-01', vote_average: 7.5, popularity: 99, genre_ids: [28]
+    }]
+  };
+  await apiComFetchFalso(apiFetchQueResponde(json, urls), async function () {
+    igual(await obterEmAlta(), [{
+      id: 1, title: 'A', overview: 'S', poster_path: '/p.jpg', backdrop_path: '/b.jpg',
+      release_date: '2024-01-01', vote_average: 7.5
+    }]);
+  });
+  const url = urls[0];
+  verdadeiro(url.includes('/discover/movie?'));
+  verdadeiro(url.includes('watch_region=BR'));
+  verdadeiro(url.includes('with_watch_monetization_types=flatrate%7Cfree%7Cads'));
+  verdadeiro(url.includes('sort_by=popularity.desc'));
+  verdadeiro(url.includes('page=1'));
+  verdadeiro(!url.includes('with_watch_providers'));
+});
+
+teste('obterEmAlta usa o cache', async function () {
+  localStorage.removeItem('cache:emAlta');
+  const urls = [];
+  await apiComFetchFalso(apiFetchQueResponde({ results: [{ id: 5, title: 'B' }] }, urls), async function () {
+    await obterEmAlta();
+    igual((await obterEmAlta())[0].id, 5);
+    igual(urls.length, 1);
+  });
+});
