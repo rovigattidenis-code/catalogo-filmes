@@ -13,9 +13,10 @@ function criarPecaDoMosaico(filme) {
   return peca;
 }
 
-// O grande destaque: imagem do filme nº 1 com a grade de mosaico por cima.
+// O grande destaque: imagem do filme mais popular (que tenha imagens) com a grade de mosaico por cima.
+// posicao: lugar do filme na lista de mais populares (1 = o mais popular).
 // outros: filmes cujas cenas aparecem nas casas da grade.
-function criarDestaque(filme, outros) {
+function criarDestaque(filme, posicao, outros) {
   const destaque = document.createElement('div');
   destaque.className = 'destaque';
 
@@ -36,7 +37,14 @@ function criarDestaque(filme, outros) {
 
   const selo = document.createElement('p');
   selo.className = 'destaque-selo';
-  selo.innerHTML = '<span class="selo-top">Top 10</span> Nº 1 no streaming hoje';
+  // O selo mostra a posição real: se o nº 1 não tem imagens, o destaque é o próximo da lista.
+  if (posicao <= 10) {
+    const etiqueta = document.createElement('span');
+    etiqueta.className = 'selo-top';
+    etiqueta.textContent = 'Top 10';
+    selo.append(etiqueta, ' ');
+  }
+  selo.append('Nº ' + posicao + ' no streaming hoje');
   texto.appendChild(selo);
 
   const titulo = document.createElement('h2');
@@ -103,8 +111,9 @@ async function renderizarVitrine() {
     const filmes = await obterEmAlta();
     const comImagens = filmes.filter(function (f) { return f.backdrop_path && f.poster_path; });
     if (comImagens.length === 0) return;
+    const posicao = filmes.indexOf(comImagens[0]) + 1;
     vitrine.textContent = '';
-    vitrine.appendChild(criarDestaque(comImagens[0], comImagens.slice(1, 6)));
+    vitrine.appendChild(criarDestaque(comImagens[0], posicao, comImagens.slice(1, 6)));
     vitrine.appendChild(criarTop10(filmes.slice(0, 10)));
   } catch (erro) {
     const caixa = document.createElement('div');
