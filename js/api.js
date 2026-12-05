@@ -18,7 +18,8 @@ function lerCache(chave, agora = Date.now()) {
     const texto = localStorage.getItem('cache:' + chave);
     if (texto === null) return null;
     const guardado = JSON.parse(texto);
-    if (!guardado || agora - guardado.salvoEm > VALIDADE_CACHE_MS) return null;
+    if (!guardado || typeof guardado.salvoEm !== 'number') return null;
+    if (agora - guardado.salvoEm > VALIDADE_CACHE_MS) return null;
     return guardado.valor;
   } catch (erro) {
     return null;
@@ -100,7 +101,11 @@ async function chamarTmdb(caminho, parametros = {}) {
   }
   if (resposta.status === 401) throw new ErroTmdb('chaveInvalida', 'Chave do TMDB inválida.');
   if (!resposta.ok) throw new ErroTmdb('outro', 'Erro do TMDB (status ' + resposta.status + ').');
-  return resposta.json();
+  try {
+    return await resposta.json();
+  } catch (erro) {
+    throw new ErroTmdb('outro', 'Resposta inválida do TMDB.');
+  }
 }
 
 // Lista de gêneros: [{ id, name }]
@@ -166,10 +171,11 @@ async function obterRecomendacoes(id) {
 // Onde assistir no Brasil (com cache de 24h). Sem dados → null.
 async function obterOndeAssistir(id) {
   const chave = 'onde:' + id;
+  // Guardamos { br: ... } para poder lembrar também "sem dados no Brasil" (null).
   const guardado = lerCache(chave);
-  if (guardado !== null) return guardado;
+  if (guardado !== null) return guardado.br;
   const dados = await chamarTmdb('/movie/' + id + '/watch/providers');
   const brasil = (dados.results && dados.results.BR) || null;
-  salvarCache(chave, brasil);
+  salvarCache(chave, { br: brasil });
   return brasil;
 }

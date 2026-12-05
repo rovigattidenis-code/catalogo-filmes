@@ -231,3 +231,25 @@ teste('obterDetalhe pede watch/providers junto', async function () {
   verdadeiro(urls[0].includes('/movie/10?'));
   verdadeiro(urls[0].includes('append_to_response=watch%2Fproviders'));
 });
+
+teste('obterOndeAssistir guarda no cache também quando não há BR', async function () {
+  const urls = [];
+  await apiComFetchFalso(apiFetchQueResponde({ results: {} }, urls), async function () {
+    igual(await obterOndeAssistir(4444), null);
+    igual(await obterOndeAssistir(4444), null);
+    igual(urls.length, 1);
+  });
+});
+
+teste('cache sem salvoEm numérico é inválido', function () {
+  localStorage.setItem('cache:z', JSON.stringify({ valor: 1 }));
+  igual(lerCache('z'), null);
+});
+
+teste('chamarTmdb com JSON quebrado dá erro outro', async function () {
+  const falso = async function () { return { ok: true, status: 200, json: async function () { throw new Error('x'); } }; };
+  await apiComFetchFalso(falso, async function () {
+    const erro = await apiEsperarErro(chamarTmdb('/x'));
+    igual(erro.tipo, 'outro');
+  });
+});
