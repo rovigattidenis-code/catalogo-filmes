@@ -68,3 +68,67 @@ footer {
   font-size: 0.85rem;
 }
 footer p { margin: 4px 0; }
+
+/* Catálogo */
+.botao {
+  padding: 8px 16px;
+  border: 1px solid #262b36;
+  border-radius: 8px;
+  background: #1f232d;
+  color: #e8e8ea;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.botao:hover { background: #2a2f3b; }
+
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.filtros input, .filtros select {
+  padding: 8px 12px;
+  border: 1px solid #262b36;
+  border-radius: 8px;
+  background: #1f232d;
+  color: #e8e8ea;
+  font-size: 1rem;
+}
+.filtros input { flex: 1; min-width: 200px; }
+.filtros select:disabled { opacity: 0.5; }
+.nota-filtros { margin: 0 0 12px; color: #8b909c; font-size: 0.9rem; }
+.erro { color: #ff8a8a; }
+.carregar-mais { display: block; margin: 24px auto 0; }
+
+.cartao { cursor: pointer; }
+.cartao:focus-visible { outline: 2px solid #e50914; outline-offset: 2px; border-radius: 8px; }
+.cartao:hover img { filter: brightness(1.15); }
+.sem-poster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
+  padding: 8px;
+  border-radius: 8px;
+  background: #1f232d;
+  color: #c9ccd3;
+  text-align: center;
+}
+.titulo-cartao { margin: 6px 0 4px; font-size: 0.9rem; }
+.servicos { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.logo-servico { width: 28px; height: 28px; border-radius: 6px; }
+.etiqueta-servico {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #2a2f3b;
+  font-size: 0.8rem;
+}
+.fora-streaming { color: #8b909c; font-size: 0.8rem; }
+/* Os logos dentro da grade não devem herdar o estilo dos pôsteres */
+.grade .logo-servico { width: 28px; aspect-ratio: auto; }
+
+/* Detalhe */
+dialog .fechar { float: right; }
+.detalhe-corpo { display: flex; gap: 16px; flex-wrap: wrap; clear: both; }
+.detalhe-poster { width: 220px; max-width: 100%; border-radius: 8px; align-self: flex-start; }
+.detalhe-texto { flex: 1; min-width: 240px; }
+.detalhe-texto h2 { margin-top: 0; }
+.detalhe-info { color: #8b909c; }
+.avaliacao { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.botao-avaliacao.ativo { background: #e50914; border-color: #e50914; color: #fff; font-weight: bold; }
