@@ -147,8 +147,9 @@ teste('obterOndeAssistir usa o cache', async function () {
     const a = await obterOndeAssistir(4242);
     const b = await obterOndeAssistir(4242);
     igual(urls.length, 1);
-    igual(a, json.results.BR);
-    igual(b, json.results.BR);
+    const esperado = { flatrate: [{ provider_id: 8 }], free: [], ads: [] };
+    igual(a, esperado);
+    igual(b, esperado);
   });
 });
 
@@ -213,13 +214,13 @@ teste('descobrirFilmes sem gênero não manda with_genres', async function () {
   verdadeiro(!urls[0].includes('with_genres'));
 });
 
-teste('buscarFilmes usa region=BR', async function () {
+teste('buscarFilmes só manda idioma, sem region', async function () {
   const urls = [];
   await apiComFetchFalso(apiFetchQueResponde({ results: [{ id: 5 }], total_pages: 1 }, urls), async function () {
     igual(await buscarFilmes('matrix', 1), { filmes: [{ id: 5 }], totalPaginas: 1 });
   });
   verdadeiro(urls[0].includes('/search/movie?'));
-  verdadeiro(urls[0].includes('region=BR'));
+  verdadeiro(!urls[0].includes('region='));
   verdadeiro(urls[0].includes('query=matrix'));
 });
 
@@ -252,4 +253,68 @@ teste('chamarTmdb com JSON quebrado dá erro outro', async function () {
     const erro = await apiEsperarErro(chamarTmdb('/x'));
     igual(erro.tipo, 'outro');
   });
+});
+
+teste('obterOndeAssistir guarda no cache só flatrate, free e ads', async function () {
+  localStorage.clear();
+  const json = { results: { BR: {
+    link: 'https://exemplo', rent: [{ provider_id: 1 }], buy: [{ provider_id: 2 }],
+    flatrate: [{ provider_id: 8, provider_name: 'Netflix', logo_path: '/n.jpg', display_priority: 3 }]
+  } } };
+  await apiComFetchFalso(apiFetchQueResponde(json), async function () {
+    await obterOndeAssistir(5151);
+  });
+  const guardado = JSON.parse(localStorage.getItem('cache:onde:5151')).valor;
+  igual(guardado, { br: {
+    flatrate: [{ provider_id: 8, provider_name: 'Netflix', logo_path: '/n.jpg' }],
+    free: [],
+    ads: []
+  } });
+});
+
+teste('limparCacheVencido remove vencidos e corrompidos, mantém válidos e meusFilmes', function () {
+  localStorage.clear();
+  const agora = 10 * DIA_EM_MS_API;
+  salvarCache('novo', 1, agora - 1000);
+  salvarCache('velho', 2, agora - 2 * DIA_EM_MS_API);
+  localStorage.setItem('cache:quebrado', '{quebrado');
+  localStorage.setItem('cache:semData', JSON.stringify({ valor: 1 }));
+  localStorage.setItem('meusFilmes', '[]');
+  limparCacheVencido(agora);
+  igual(lerCache('novo', agora), 1);
+  igual(localStorage.getItem('cache:velho'), null);
+  igual(localStorage.getItem('cache:quebrado'), null);
+  igual(localStorage.getItem('cache:semData'), null);
+  igual(localStorage.getItem('meusFilmes'), '[]');
+});
+
+teste('salvarCache sem espaço limpa o cache e tenta de novo, sem lançar erro', function () {
+  localStorage.clear();
+  localStorage.setItem('cache:antigo', '{}');
+  localStorage.setItem('meusFilmes', '[]');
+  const original = localStorage.setItem;
+  let tentativas = 0;
+  localStorage.setItem = function (chave, valor) {
+    tentativas++;
+    if (tentativas === 1) throw new Error('cheio');
+    return original.call(localStorage, chave, valor);
+  };
+  try {
+    salvarCache('x', 7);
+  } finally {
+    localStorage.setItem = original;
+  }
+  igual(lerCache('x'), 7);
+  igual(localStorage.getItem('cache:antigo'), null);
+  igual(localStorage.getItem('meusFilmes'), '[]');
+});
+
+teste('salvarCache nunca lança erro, mesmo se continuar sem espaço', function () {
+  const original = localStorage.setItem;
+  localStorage.setItem = function () { throw new Error('cheio'); };
+  try {
+    salvarCache('y', 1);
+  } finally {
+    localStorage.setItem = original;
+  }
 });

@@ -27,6 +27,7 @@ function criarCartaoMeuFilme(filme) {
     evento.stopPropagation(); // não abre o detalhe
     const nova = filme.avaliacao === 'gostei' ? 'naoGostei' : 'gostei';
     marcarFilme({ id: filme.id, titulo: filme.titulo, poster: filme.poster, ano: filme.ano }, nova);
+    avisarSeNaoSalvou(salvouMeusFilmes);
     document.dispatchEvent(new Event('meusFilmesMudou'));
   });
 
@@ -36,6 +37,7 @@ function criarCartaoMeuFilme(filme) {
   remover.addEventListener('click', function (evento) {
     evento.stopPropagation();
     desmarcarFilme(filme.id);
+    avisarSeNaoSalvou(salvouMeusFilmes);
     document.dispatchEvent(new Event('meusFilmesMudou'));
   });
 
@@ -90,7 +92,8 @@ function exportarMeusFilmes() {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(endereco);
+  // Espera um pouco: revogar na hora pode cancelar o download.
+  setTimeout(function () { URL.revokeObjectURL(endereco); }, 1000);
 }
 
 // Lê o arquivo escolhido e junta com a lista atual.
@@ -108,7 +111,11 @@ function importarMeusFilmes(arquivo) {
       return;
     }
     const nova = juntarListas(lerMeusFilmes(), importada);
-    salvarMeusFilmes(nova);
+    if (!salvarMeusFilmes(nova)) {
+      telaMeus.mensagem.textContent = 'Não foi possível salvar. O armazenamento do navegador está cheio.';
+      avisarSeNaoSalvou(false);
+      return;
+    }
     telaMeus.mensagem.textContent = 'Lista importada: ' + nova.length + ' filmes no total.';
     document.dispatchEvent(new Event('meusFilmesMudou'));
   };

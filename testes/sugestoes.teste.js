@@ -103,3 +103,63 @@ teste('montarSugestoes respeita os limites', async function () {
   igual(grupos.length, 1);
   igual(grupos[0].origem.id, 12);
 });
+
+teste('montarSugestoes: uma recomendação que falha não derruba as outras', async function () {
+  const meus = [
+    sugMarcado(1, 'gostei', '2024-01-01T00:00:00.000Z'),
+    sugMarcado(2, 'gostei', '2024-01-02T00:00:00.000Z')
+  ];
+  const fontes = {
+    obterRecomendacoes: async function (id) {
+      if (id === 1) throw new Error('falhou');
+      return [sugFilme(1000)];
+    },
+    obterOndeAssistir: async function () { return SUG_STREAMING; }
+  };
+  const grupos = await montarSugestoes(meus, fontes);
+  igual(grupos.length, 1);
+  igual(grupos[0].origem.id, 2);
+});
+
+teste('montarSugestoes: se todas as recomendações falham, rejeita', async function () {
+  const meus = [
+    sugMarcado(1, 'gostei', '2024-01-01T00:00:00.000Z'),
+    sugMarcado(2, 'gostei', '2024-01-02T00:00:00.000Z')
+  ];
+  const fontes = {
+    obterRecomendacoes: async function () { throw new Error('sem internet'); },
+    obterOndeAssistir: async function () { return SUG_STREAMING; }
+  };
+  const erro = await apiEsperarErro(montarSugestoes(meus, fontes));
+  igual(erro.message, 'sem internet');
+});
+
+teste('montarSugestoes: um "onde assistir" que falha só tira aquele filme', async function () {
+  const meus = [sugMarcado(1, 'gostei', '2024-01-01T00:00:00.000Z')];
+  const fontes = {
+    obterRecomendacoes: async function () { return [sugFilme(1000), sugFilme(1001)]; },
+    obterOndeAssistir: async function (id) {
+      if (id === 1000) throw new Error('falhou');
+      return SUG_STREAMING;
+    }
+  };
+  const grupos = await montarSugestoes(meus, fontes);
+  igual(grupos[0].filmes.map(function (f) { return f.id; }), [1001]);
+});
+
+teste('montarSugestoes: usa só os 20 "não gostei" mais recentes', async function () {
+  const meus = [sugMarcado(500, 'gostei', '2024-06-01T00:00:00.000Z')];
+  for (let i = 1; i <= 22; i++) {
+    meus.push(sugMarcado(i, 'naoGostei', '2024-01-' + (i < 10 ? '0' + i : i) + 'T00:00:00.000Z'));
+  }
+  const chamadas = [];
+  const fontes = {
+    obterRecomendacoes: async function (id) { chamadas.push(id); return [sugFilme(1000)]; },
+    obterOndeAssistir: async function () { return SUG_STREAMING; }
+  };
+  await montarSugestoes(meus, fontes);
+  const naoGostei = chamadas.filter(function (id) { return id !== 500; })
+    .sort(function (a, b) { return a - b; });
+  igual(naoGostei.length, 20);
+  igual(naoGostei, [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]);
+});

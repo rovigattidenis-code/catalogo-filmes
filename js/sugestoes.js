@@ -73,9 +73,18 @@ async function montarSugestoes(meusFilmes, fontes = { obterRecomendacoes, obterO
     .slice(0, MAX_NAO_GOSTEI);
 
   const escolhidos = gostei.concat(naoGostei);
-  const listas = await emLotes(escolhidos, TAMANHO_LOTE, function (m) {
-    return fontes.obterRecomendacoes(m.id);
+  // Se uma chamada falhar, aquele filme fica sem recomendações (lista vazia).
+  const erros = [];
+  const listas = await emLotes(escolhidos, TAMANHO_LOTE, async function (m) {
+    try {
+      return await fontes.obterRecomendacoes(m.id);
+    } catch (erro) {
+      erros.push(erro);
+      return [];
+    }
   });
+  // Se TODAS falharam, o problema é geral (internet/chave): avisa a tela.
+  if (erros.length > 0 && erros.length === escolhidos.length) throw erros[0];
   const recomendacoes = {};
   escolhidos.forEach(function (m, i) { recomendacoes[m.id] = listas[i]; });
 
@@ -86,8 +95,13 @@ async function montarSugestoes(meusFilmes, fontes = { obterRecomendacoes, obterO
     idsMarcados: meusFilmes.map(function (f) { return f.id; })
   });
 
-  const respostas = await emLotes(candidatos, TAMANHO_LOTE, function (c) {
-    return fontes.obterOndeAssistir(c.filme.id);
+  // Se não der para saber onde assistir, aquele filme simplesmente não aparece.
+  const respostas = await emLotes(candidatos, TAMANHO_LOTE, async function (c) {
+    try {
+      return await fontes.obterOndeAssistir(c.filme.id);
+    } catch (erro) {
+      return null;
+    }
   });
   const provedores = {};
   candidatos.forEach(function (c, i) { provedores[c.filme.id] = respostas[i]; });

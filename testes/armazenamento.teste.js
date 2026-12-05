@@ -63,3 +63,35 @@ teste('juntarListas: a mais recente vence', () => {
 teste('textoParaExportar', () => {
   igual(JSON.parse(textoParaExportar([filmeValido])), [filmeValido]);
 });
+
+teste('salvarMeusFilmes devolve true quando salva', () => {
+  localStorage.clear();
+  igual(salvarMeusFilmes([filmeValido]), true);
+});
+
+teste('salvarMeusFilmes devolve false quando o navegador está cheio', () => {
+  localStorage.clear();
+  var original = localStorage.setItem;
+  localStorage.setItem = function () { throw new Error('cheio'); };
+  try {
+    igual(salvarMeusFilmes([filmeValido]), false);
+    marcarFilme({ id: 1, titulo: 'A', poster: null, ano: '2020' }, 'gostei');
+    igual(salvouMeusFilmes, false);
+  } finally {
+    localStorage.setItem = original;
+  }
+});
+
+teste('marcarFilme deixa salvouMeusFilmes verdadeiro quando dá certo', () => {
+  localStorage.clear();
+  marcarFilme({ id: 1, titulo: 'A', poster: null, ano: '2020' }, 'gostei');
+  igual(salvouMeusFilmes, true);
+});
+
+teste('lerMeusFilmes ignora itens que não são objetos', () => {
+  localStorage.clear();
+  localStorage.setItem('meusFilmes', JSON.stringify([null, 5, 'x', filmeValido]));
+  igual(lerMeusFilmes(), [filmeValido]);
+  localStorage.setItem('meusFilmes', '[null]');
+  igual(lerMeusFilmes(), []);
+});

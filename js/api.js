@@ -31,8 +31,40 @@ function salvarCache(chave, valor, agora = Date.now()) {
   try {
     localStorage.setItem('cache:' + chave, JSON.stringify({ salvoEm: agora, valor: valor }));
   } catch (erro) {
-    // Sem espaço no navegador: tudo bem, só não guarda no cache.
+    // Sem espaço no navegador: apaga todo o cache (ele se refaz sozinho) e tenta uma vez mais.
+    try {
+      listarChavesDoCache().forEach(function (nome) { localStorage.removeItem(nome); });
+      localStorage.setItem('cache:' + chave, JSON.stringify({ salvoEm: agora, valor: valor }));
+    } catch (erro2) {
+      // Ainda sem espaço: tudo bem, só não guarda no cache.
+    }
   }
+}
+
+// Lista os nomes de tudo que está no localStorage e começa com "cache:".
+function listarChavesDoCache() {
+  const nomes = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const nome = localStorage.key(i);
+    if (nome && nome.indexOf('cache:') === 0) nomes.push(nome);
+  }
+  return nomes;
+}
+
+// Apaga do localStorage as entradas de cache vencidas ou corrompidas.
+// Não mexe em "meusFilmes" nem em nada que não comece com "cache:".
+function limparCacheVencido(agora = Date.now()) {
+  listarChavesDoCache().forEach(function (nome) {
+    let valido = false;
+    try {
+      const guardado = JSON.parse(localStorage.getItem(nome));
+      valido = !!guardado && typeof guardado.salvoEm === 'number' &&
+        agora - guardado.salvoEm <= VALIDADE_CACHE_MS;
+    } catch (erro) {
+      valido = false;
+    }
+    if (!valido) localStorage.removeItem(nome);
+  });
 }
 
 // ---------- Ajudantes ----------
@@ -149,7 +181,7 @@ async function descobrirFilmes({ servicoIds, generoId, pagina }) {
 
 // Busca filmes pelo texto digitado.
 async function buscarFilmes(texto, pagina) {
-  const dados = await chamarTmdb('/search/movie', { query: texto, region: 'BR', page: pagina });
+  const dados = await chamarTmdb('/search/movie', { query: texto, page: pagina });
   return { filmes: dados.results, totalPaginas: Math.min(dados.total_pages, 500) };
 }
 
@@ -175,7 +207,17 @@ async function obterOndeAssistir(id) {
   const guardado = lerCache(chave);
   if (guardado !== null) return guardado.br;
   const dados = await chamarTmdb('/movie/' + id + '/watch/providers');
-  const brasil = (dados.results && dados.results.BR) || null;
+  const bruto = (dados.results && dados.results.BR) || null;
+  // Guarda só o que o app usa (streaming), com os campos que aparecem na tela.
+  let brasil = null;
+  if (bruto) {
+    brasil = {};
+    ['flatrate', 'free', 'ads'].forEach(function (tipo) {
+      brasil[tipo] = (bruto[tipo] || []).map(function (p) {
+        return { provider_id: p.provider_id, provider_name: p.provider_name, logo_path: p.logo_path };
+      });
+    });
+  }
   salvarCache(chave, { br: brasil });
   return brasil;
 }

@@ -13,6 +13,7 @@ function mostrarAba(nome) {
 // Mostra a mensagem de erro dentro do container.
 // tentarDeNovo: função chamada ao clicar em "Tentar de novo" (só para erros de rede/outros).
 function mostrarErro(container, erro, tentarDeNovo) {
+  console.error(erro);
   container.textContent = '';
   const texto = document.createElement('p');
   texto.className = 'erro';
@@ -146,6 +147,12 @@ async function abrirDetalhe(id) {
   fechar.className = 'botao fechar';
   fechar.textContent = 'Fechar';
   fechar.addEventListener('click', function () { janela.close(); });
+  // Ao fechar, se algo foi marcado e a aba Sugestões está aberta, atualiza as sugestões.
+  janela.onclose = function () {
+    if (telaSugestoes.desatualizada && !document.getElementById('aba-sugestoes').hidden) {
+      renderizarSugestoes();
+    }
+  };
   janela.appendChild(fechar);
 
   const conteudo = document.createElement('div');
@@ -240,6 +247,7 @@ function criarBotoesDeAvaliacao(filme) {
           ano: (filme.release_date || '').slice(0, 4)
         }, opcao.valor);
       }
+      avisarSeNaoSalvou(salvouMeusFilmes);
       atualizarDestaque();
       document.dispatchEvent(new Event('meusFilmesMudou'));
     });

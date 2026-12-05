@@ -41,6 +41,13 @@ function criarLocalStorageFalso() {
     },
     clear: function () {
       dados.clear();
+    },
+    key: function (posicao) {
+      const chaves = Array.from(dados.keys());
+      return posicao < chaves.length ? chaves[posicao] : null;
+    },
+    get length() {
+      return dados.size;
     }
   };
 }

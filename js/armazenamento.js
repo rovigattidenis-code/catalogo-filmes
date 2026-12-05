@@ -5,14 +5,32 @@ var CHAVE_MEUS_FILMES = 'meusFilmes';
 function lerMeusFilmes() {
   try {
     var lista = JSON.parse(localStorage.getItem(CHAVE_MEUS_FILMES));
-    return Array.isArray(lista) ? lista : [];
+    if (!Array.isArray(lista)) return [];
+    // Ignora itens quebrados (null, número, texto...).
+    return lista.filter(function (f) { return f && typeof f === 'object'; });
   } catch (erro) {
     return [];
   }
 }
 
+// Diz se o último salvamento (marcarFilme/desmarcarFilme) deu certo.
+var salvouMeusFilmes = true;
+
+// Salva a lista. Devolve true se deu certo, false se o navegador está sem espaço.
 function salvarMeusFilmes(lista) {
-  localStorage.setItem(CHAVE_MEUS_FILMES, JSON.stringify(lista));
+  try {
+    localStorage.setItem(CHAVE_MEUS_FILMES, JSON.stringify(lista));
+    return true;
+  } catch (erro) {
+    return false;
+  }
+}
+
+// Mostra o aviso de armazenamento cheio. Devolve true se o aviso foi mostrado.
+function avisarSeNaoSalvou(salvou) {
+  if (salvou) return false;
+  alert('Não foi possível salvar. O armazenamento do navegador está cheio.');
+  return true;
 }
 
 // Marca um filme como 'gostei' ou 'naoGostei'. Troca a marcação anterior do mesmo filme.
@@ -27,13 +45,13 @@ function marcarFilme(filme, avaliacao, agora) {
     avaliacao: avaliacao,
     data: agora
   });
-  salvarMeusFilmes(lista);
+  salvouMeusFilmes = salvarMeusFilmes(lista);
   return lista;
 }
 
 function desmarcarFilme(id) {
   var lista = lerMeusFilmes().filter(function (f) { return f.id !== id; });
-  salvarMeusFilmes(lista);
+  salvouMeusFilmes = salvarMeusFilmes(lista);
   return lista;
 }
 
