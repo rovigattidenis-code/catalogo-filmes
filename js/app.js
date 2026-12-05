@@ -12,4 +12,5 @@ document.querySelectorAll('.botao-aba').forEach(function (botao) {
   });
 });
 
+renderizarMeusFilmes();
 mostrarAba('sugestoes');

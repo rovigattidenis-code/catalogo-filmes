@@ -132,3 +132,7 @@ dialog .fechar { float: right; }
 .detalhe-info { color: #8b909c; }
 .avaliacao { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 .botao-avaliacao.ativo { background: #e50914; border-color: #e50914; color: #fff; font-weight: bold; }
+
+/* Aba Meus filmes */
+.acoes-cartao { display: flex; gap: 6px; margin-top: 6px; }
+#aba-meus h2 { margin: 20px 0 10px; font-size: 1.1rem; }
