@@ -65,6 +65,7 @@ function montarTelaCatalogo() {
     catalogo.selectGenero.disabled = temBusca;
     catalogo.nota.hidden = !temBusca;
     catalogo.botaoMais.hidden = true; // o botão antigo não vale mais para a nova busca
+    catalogo.numeroDaBusca++; // respostas ainda a caminho da busca antiga são descartadas
     clearTimeout(catalogo.temporizador);
     catalogo.temporizador = setTimeout(function () { carregarCatalogo(true); }, 400);
   });
