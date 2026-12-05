@@ -1,6 +1,6 @@
 // ---------- Aba Meus filmes ----------
 
-const meusFilmes = {
+const telaMeus = {
   montado: false,
   mensagem: null,    // avisos da importação
   secoes: null,      // onde ficam as duas listas
@@ -62,21 +62,21 @@ function criarSecaoMeusFilmes(titulo, filmes) {
 
 // Desenha as listas de acordo com o que está salvo.
 function renderizarMeusFilmes() {
-  if (!meusFilmes.montado) montarTelaMeusFilmes();
+  if (!telaMeus.montado) montarTelaMeusFilmes();
   const lista = lerMeusFilmes();
-  meusFilmes.secoes.textContent = '';
+  telaMeus.secoes.textContent = '';
 
   if (lista.length === 0) {
     const vazio = document.createElement('p');
     vazio.textContent = 'Nenhum filme marcado ainda.';
-    meusFilmes.secoes.appendChild(vazio);
+    telaMeus.secoes.appendChild(vazio);
     return;
   }
 
   const gostei = lista.filter(function (f) { return f.avaliacao === 'gostei'; });
   const naoGostei = lista.filter(function (f) { return f.avaliacao === 'naoGostei'; });
-  meusFilmes.secoes.appendChild(criarSecaoMeusFilmes('👍 Gostei', gostei));
-  meusFilmes.secoes.appendChild(criarSecaoMeusFilmes('👎 Não gostei', naoGostei));
+  telaMeus.secoes.appendChild(criarSecaoMeusFilmes('👍 Gostei', gostei));
+  telaMeus.secoes.appendChild(criarSecaoMeusFilmes('👎 Não gostei', naoGostei));
 }
 
 // Baixa a lista como meus-filmes.json.
@@ -104,16 +104,16 @@ function importarMeusFilmes(arquivo) {
       importada = null;
     }
     if (importada === null || !listaEhValida(importada)) {
-      meusFilmes.mensagem.textContent = 'Arquivo inválido. Sua lista não foi alterada.';
+      telaMeus.mensagem.textContent = 'Arquivo inválido. Sua lista não foi alterada.';
       return;
     }
     const nova = juntarListas(lerMeusFilmes(), importada);
     salvarMeusFilmes(nova);
-    meusFilmes.mensagem.textContent = 'Lista importada: ' + nova.length + ' filmes no total.';
+    telaMeus.mensagem.textContent = 'Lista importada: ' + nova.length + ' filmes no total.';
     document.dispatchEvent(new Event('meusFilmesMudou'));
   };
   leitor.onerror = function () {
-    meusFilmes.mensagem.textContent = 'Arquivo inválido. Sua lista não foi alterada.';
+    telaMeus.mensagem.textContent = 'Arquivo inválido. Sua lista não foi alterada.';
   };
   leitor.readAsText(arquivo);
 }
@@ -135,28 +135,28 @@ function montarTelaMeusFilmes() {
   importar.className = 'botao';
   importar.textContent = 'Importar lista';
 
-  meusFilmes.campoArquivo = document.createElement('input');
-  meusFilmes.campoArquivo.type = 'file';
-  meusFilmes.campoArquivo.accept = '.json';
-  meusFilmes.campoArquivo.hidden = true;
-  importar.addEventListener('click', function () { meusFilmes.campoArquivo.click(); });
-  meusFilmes.campoArquivo.addEventListener('change', function () {
-    const arquivo = meusFilmes.campoArquivo.files[0];
+  telaMeus.campoArquivo = document.createElement('input');
+  telaMeus.campoArquivo.type = 'file';
+  telaMeus.campoArquivo.accept = '.json';
+  telaMeus.campoArquivo.hidden = true;
+  importar.addEventListener('click', function () { telaMeus.campoArquivo.click(); });
+  telaMeus.campoArquivo.addEventListener('change', function () {
+    const arquivo = telaMeus.campoArquivo.files[0];
     if (arquivo) importarMeusFilmes(arquivo);
-    meusFilmes.campoArquivo.value = ''; // permite importar o mesmo arquivo de novo
+    telaMeus.campoArquivo.value = ''; // permite importar o mesmo arquivo de novo
   });
 
-  barra.append(exportar, importar, meusFilmes.campoArquivo);
+  barra.append(exportar, importar, telaMeus.campoArquivo);
   secao.appendChild(barra);
 
-  meusFilmes.mensagem = document.createElement('p');
-  meusFilmes.mensagem.className = 'nota-filtros';
-  secao.appendChild(meusFilmes.mensagem);
+  telaMeus.mensagem = document.createElement('p');
+  telaMeus.mensagem.className = 'nota-filtros';
+  secao.appendChild(telaMeus.mensagem);
 
-  meusFilmes.secoes = document.createElement('div');
-  secao.appendChild(meusFilmes.secoes);
+  telaMeus.secoes = document.createElement('div');
+  secao.appendChild(telaMeus.secoes);
 
-  meusFilmes.montado = true;
+  telaMeus.montado = true;
 }
 
 // Quando algo muda (aqui ou no detalhe), redesenha a lista.
