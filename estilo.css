@@ -515,20 +515,41 @@ footer p { margin: 4px 0; }
   #vitrine:empty { height: 124px; }
   .vitrine-erro { padding-top: 136px; }
 
-  .destaque { height: 82vh; }
-  .destaque::after {
-    background:
-      linear-gradient(to top, var(--fundo) 8%, rgba(6, 9, 12, 0.7) 50%, rgba(6, 9, 12, 0.2) 100%);
+  /* No celular a imagem aparece inteira (16:9) abaixo do cabeçalho, e o texto vem embaixo dela.
+     Imagem, sombra e mosaico ocupam a mesma casa (1/1) do grid; o texto fica na linha de baixo. */
+  .destaque {
+    display: grid;
+    height: auto;
+    min-height: 0;
+    padding-top: 96px;
   }
-  /* No celular a grade fica com 6 colunas e as peças mudam de lugar. */
-  .mosaico { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(9, 1fr); background-size: calc(100% / 6) calc(100% / 9); }
-  .peca:nth-child(1) { grid-area: 2 / 5; }
-  .peca:nth-child(2) { grid-area: 3 / 2; }
-  .peca:nth-child(3) { grid-area: 4 / 6; }
-  .peca:nth-child(4) { grid-area: 4 / 3; }
+  .destaque-fundo,
+  .destaque::after,
+  .mosaico {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+  }
+  .destaque-fundo { height: auto; aspect-ratio: 16 / 9; object-position: center; }
+  .destaque::after {
+    background: linear-gradient(to top, var(--fundo) 0%, transparent 35%);
+  }
+  /* No celular a grade fica com 6 colunas x 4 linhas e as peças mudam de lugar. */
+  .mosaico { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(4, 1fr); background-size: calc(100% / 6) calc(100% / 4); }
+  .peca:nth-child(1) { grid-area: 1 / 5; }
+  .peca:nth-child(2) { grid-area: 2 / 3; }
+  .peca:nth-child(3) { grid-area: 3 / 6; }
+  .peca:nth-child(4) { display: none; }
   .peca:nth-child(5) { display: none; }
 
-  .destaque-texto { bottom: 40px; }
+  .destaque-texto {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    margin-top: -12px;
+    padding: 0 var(--margem) 32px;
+  }
   #vitrine .top10 { margin-top: 0; }
   .destaque-sinopse { -webkit-line-clamp: 2; font-size: 1rem; }
   .detalhe-banner h2 { padding: 0 20px 6px; }
