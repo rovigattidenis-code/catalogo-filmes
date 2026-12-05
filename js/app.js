@@ -12,12 +12,6 @@ document.querySelectorAll('.botao-aba').forEach(function (botao) {
     // As sugestões só recalculam se algo foi marcado desde o último cálculo.
     if (botao.dataset.aba === 'sugestoes' && telaSugestoes.desatualizada) {
       renderizarSugestoes();
-renderizarVitrine();
-
-// O cabeçalho fica transparente sobre o destaque e escurece quando a página rola.
-window.addEventListener('scroll', function () {
-  document.getElementById('topo').classList.toggle('rolou', window.scrollY > 40);
-});
     }
   });
 });
