@@ -123,6 +123,14 @@ footer p { margin: 4px 0; }
 /* Os logos dentro da grade não devem herdar o estilo dos pôsteres */
 .grade .logo-servico { width: 28px; aspect-ratio: auto; }
 
+/* Sugestões: fileira horizontal por filme de origem */
+.grupo-sugestoes { margin-bottom: 28px; }
+.grupo-sugestoes h2 { margin: 0 0 12px; font-size: 1.2rem; }
+.fileira { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+.fileira .cartao { flex: 0 0 150px; }
+.fileira img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; background: #1f232d; }
+.fileira .logo-servico { width: 28px; aspect-ratio: auto; }
+
 /* Detalhe */
 dialog .fechar { float: right; }
 .detalhe-corpo { display: flex; gap: 16px; flex-wrap: wrap; clear: both; }

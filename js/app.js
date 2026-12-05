@@ -9,8 +9,13 @@ document.querySelectorAll('.botao-aba').forEach(function (botao) {
       catalogoIniciado = true;
       iniciarCatalogo();
     }
+    // As sugestões só recalculam se algo foi marcado desde o último cálculo.
+    if (botao.dataset.aba === 'sugestoes' && telaSugestoes.desatualizada) {
+      renderizarSugestoes();
+    }
   });
 });
 
 renderizarMeusFilmes();
 mostrarAba('sugestoes');
+renderizarSugestoes();

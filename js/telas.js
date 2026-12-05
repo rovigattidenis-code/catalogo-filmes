@@ -34,15 +34,20 @@ function mostrarErro(container, erro, tentarDeNovo) {
 
 // Escreve no elemento a lista de serviços de um filme, ou o aviso de "fora do streaming".
 function mostrarServicos(elemento, provedoresBR) {
+  desenharServicos(elemento, servicosDe(provedoresBR));
+}
+
+// Escreve as etiquetas/logos de uma lista [{ id, nome, logo }] (lista vazia = fora do streaming).
+function desenharServicos(elemento, servicos) {
   elemento.textContent = '';
-  if (!estaEmStreaming(provedoresBR)) {
+  if (servicos.length === 0) {
     const aviso = document.createElement('span');
     aviso.className = 'fora-streaming';
     aviso.textContent = 'Fora do streaming no Brasil';
     elemento.appendChild(aviso);
     return;
   }
-  servicosDe(provedoresBR).forEach(function (servico) {
+  servicos.forEach(function (servico) {
     if (servico.logo) {
       const logo = document.createElement('img');
       logo.className = 'logo-servico';

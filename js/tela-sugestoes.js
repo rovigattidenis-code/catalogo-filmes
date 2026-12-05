@@ -1,0 +1,82 @@
+// ---------- Aba Sugestões ----------
+
+const telaSugestoes = {
+  numeroDoCalculo: 0,      // sobe a cada cálculo; resultado antigo é descartado
+  desatualizada: false     // algo foi marcado desde o último cálculo?
+};
+
+// Cria um grupo: título "Porque você gostou de X" + fileira horizontal de cartões.
+function criarGrupoDeSugestoes(grupo) {
+  const bloco = document.createElement('div');
+  bloco.className = 'grupo-sugestoes';
+
+  const titulo = document.createElement('h2');
+  titulo.append('Porque você gostou de ');
+  const destaque = document.createElement('em');
+  destaque.textContent = grupo.origem.titulo;
+  titulo.appendChild(destaque);
+  bloco.appendChild(titulo);
+
+  const fileira = document.createElement('div');
+  fileira.className = 'fileira';
+  grupo.filmes.forEach(function (filme) {
+    const cartao = criarCartaoFilme(filme);
+    desenharServicos(cartao.querySelector('.servicos'), filme.servicos);
+    fileira.appendChild(cartao);
+  });
+  bloco.appendChild(fileira);
+  return bloco;
+}
+
+// Calcula e desenha as sugestões.
+async function renderizarSugestoes() {
+  const numero = ++telaSugestoes.numeroDoCalculo;
+  telaSugestoes.desatualizada = false;
+  const secao = document.getElementById('aba-sugestoes');
+  const meusFilmes = lerMeusFilmes();
+
+  if (!meusFilmes.some(function (f) { return f.avaliacao === 'gostei'; })) {
+    secao.textContent = '';
+    const aviso = document.createElement('p');
+    aviso.textContent = 'Marque filmes que você já viu no Catálogo para receber sugestões.';
+    const botao = document.createElement('button');
+    botao.className = 'botao';
+    botao.textContent = 'Ir para o Catálogo';
+    botao.addEventListener('click', function () {
+      mostrarAba('catalogo');
+      if (!catalogoIniciado) {
+        catalogoIniciado = true;
+        iniciarCatalogo();
+      }
+    });
+    secao.append(aviso, botao);
+    return;
+  }
+
+  secao.textContent = '';
+  const carregando = document.createElement('p');
+  carregando.textContent = 'Carregando sugestões…';
+  secao.appendChild(carregando);
+
+  try {
+    const grupos = await montarSugestoes(meusFilmes);
+    if (numero !== telaSugestoes.numeroDoCalculo) return; // chegou atrasado: descarta
+
+    secao.textContent = '';
+    if (grupos.length === 0) {
+      const vazio = document.createElement('p');
+      vazio.textContent = 'Nenhuma sugestão disponível em streaming agora. Marque mais filmes!';
+      secao.appendChild(vazio);
+      return;
+    }
+    grupos.forEach(function (grupo) { secao.appendChild(criarGrupoDeSugestoes(grupo)); });
+  } catch (erro) {
+    if (numero !== telaSugestoes.numeroDoCalculo) return;
+    mostrarErro(secao, erro, renderizarSugestoes);
+  }
+}
+
+// Marcou ou desmarcou algo: a próxima vez que a aba abrir, recalcula.
+document.addEventListener('meusFilmesMudou', function () {
+  telaSugestoes.desatualizada = true;
+});
