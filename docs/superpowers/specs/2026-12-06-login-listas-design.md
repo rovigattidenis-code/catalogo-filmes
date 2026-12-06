@@ -61,6 +61,10 @@ navegador (`localStorage`) para o Supabase.
 | **Supabase** ✅ escolhida pelo usuário | Banco de tabelas com SQL, conhecimento muito usado no mercado; funciona com `<script>` comum | Mais conceitos de uma vez (SQL, políticas de segurança por linha); menos material em português |
 | Servidor próprio (Node + banco) | Ensina tudo "por baixo do capô" | Exige instalar ferramentas e hospedar um servidor; o GitHub Pages não roda servidor. Descartado |
 
+**Por que Supabase (palavras do usuário):** o curso que ele está fazendo usa o Supabase.
+Então o código deve seguir o jeito "padrão" do Supabase (o cliente `supabase-js`, a tabela
+criada em SQL e as políticas RLS), para o usuário reconhecer o que vê nas aulas.
+
 ## Quem não está logado (decisão do usuário: opção "a")
 
 - **Pode** navegar no Catálogo, buscar, abrir o detalhe do filme e ver a vitrine "Em alta".
