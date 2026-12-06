@@ -21,7 +21,7 @@ vm.runInContext(
 );
 
 // Arquivos do app (pula os que ainda não existem).
-['armazenamento.js', 'listas.js', 'api.js', 'sugestoes.js'].forEach(function (nome) {
+['armazenamento.js', 'listas.js', 'conta.js', 'api.js', 'sugestoes.js'].forEach(function (nome) {
   const caminho = path.join(raiz, 'js', nome);
   if (fs.existsSync(caminho)) carregar(caminho);
 });
