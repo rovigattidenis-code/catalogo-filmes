@@ -1,4 +1,4 @@
-// Controle das abas. nome: 'sugestoes' | 'catalogo' | 'meus'
+// Controle das abas. nome: 'sugestoes' | 'catalogo' | 'assistido'
 function mostrarAba(nome) {
   document.querySelectorAll('main section').forEach(function (secao) {
     secao.hidden = secao.id !== 'aba-' + nome;
@@ -31,6 +31,19 @@ function mostrarErro(container, erro, tentarDeNovo) {
   botao.textContent = 'Tentar de novo';
   botao.addEventListener('click', tentarDeNovo);
   container.appendChild(botao);
+}
+
+// Mostra o erro de carregar a lista do Supabase, com o botão "Tentar de novo".
+function mostrarErroDaLista(container) {
+  container.textContent = '';
+  const texto = document.createElement('p');
+  texto.className = 'erro';
+  texto.textContent = 'Não foi possível carregar sua lista. Verifique sua internet.';
+  const botao = document.createElement('button');
+  botao.className = 'botao';
+  botao.textContent = 'Tentar de novo';
+  botao.addEventListener('click', function () { carregarMinhaLista(); });
+  container.append(texto, botao);
 }
 
 // ---------- Serviços de streaming (logos) ----------
@@ -223,48 +236,86 @@ function montarDetalhe(conteudo, filme) {
   mostrarServicos(onde, resultados.BR || null);
   texto.appendChild(onde);
 
-  texto.appendChild(criarBotoesDeAvaliacao(filme));
+  // Os botões usam o formato de item da lista, não o do TMDB.
+  texto.appendChild(criarBotoesDaLista({
+    id: filme.id,
+    titulo: filme.title,
+    poster: filme.poster_path,
+    ano: (filme.release_date || '').slice(0, 4)
+  }));
 }
 
-// Cria os botões 👍 / 👎. O botão ativo fica destacado; clicar nele de novo desmarca.
-function criarBotoesDeAvaliacao(filme) {
+// Cria os quatro botões da lista: "+ Quero assistir", 👍, 👎 e ❤️.
+// filme: { id, titulo, poster, ano }. O botão ativo fica destacado; clicar nele de novo desmarca.
+function criarBotoesDaLista(filme) {
   const caixa = document.createElement('div');
   caixa.className = 'avaliacao';
 
   const opcoes = [
-    { valor: 'gostei', texto: '👍 Assisti e gostei' },
-    { valor: 'naoGostei', texto: '👎 Assisti e não gostei' }
+    { acao: 'quero', texto: '+ Quero assistir' },
+    { acao: 'gostei', texto: '👍 Assisti e gostei' },
+    { acao: 'naoGostei', texto: '👎 Assisti e não gostei' },
+    { acao: 'favorito', texto: '❤️' }
   ];
   const botoes = [];
-
-  function atualizarDestaque() {
-    const atual = avaliacaoDe(filme.id);
-    botoes.forEach(function (b) { b.elemento.classList.toggle('ativo', b.valor === atual); });
-  }
 
   opcoes.forEach(function (opcao) {
     const botao = document.createElement('button');
     botao.className = 'botao botao-avaliacao';
     botao.textContent = opcao.texto;
+    if (opcao.acao === 'favorito') botao.setAttribute('aria-label', 'Favorito');
     botao.addEventListener('click', function () {
-      if (avaliacaoDe(filme.id) === opcao.valor) {
-        desmarcarFilme(filme.id);
-      } else {
-        marcarFilme({
-          id: filme.id,
-          titulo: filme.title,
-          poster: filme.poster_path,
-          ano: (filme.release_date || '').slice(0, 4)
-        }, opcao.valor);
+      if (!usuarioAtual()) {
+        abrirLogin('Entre para salvar seus filmes');
+        return;
       }
-      avisarSeNaoSalvou(salvouMeusFilmes);
-      atualizarDestaque();
-      document.dispatchEvent(new Event('meusFilmesMudou'));
+      mudarFilme(filme, opcao.acao); // a caixa se redesenha pelos eventos
     });
     caixa.appendChild(botao);
-    botoes.push({ valor: opcao.valor, elemento: botao });
+    botoes.push({ acao: opcao.acao, elemento: botao });
   });
 
-  atualizarDestaque();
+  // Diz se o botão de uma ação deve ficar destacado para este item.
+  function estaAtivo(acao, item) {
+    if (!item) return false;
+    if (acao === 'quero') return item.status === 'quero';
+    if (acao === 'favorito') return item.favorito;
+    return item.status === 'assistido' && item.avaliacao === acao;
+  }
+
+  function redesenhar() {
+    const item = itemDe(filme.id);
+    const logado = usuarioAtual() !== null;
+    const esperando = minhaLista.estado !== 'pronta' || minhaLista.gravando;
+    const assistido = item !== null && item.status === 'assistido';
+    botoes.forEach(function (b) {
+      const ativo = estaAtivo(b.acao, item);
+      b.elemento.classList.toggle('ativo', ativo);
+      b.elemento.setAttribute('aria-pressed', String(ativo));
+      // Sem login os botões ficam ligados: o clique abre a janela de login.
+      // Com login, ficam desligados enquanto a lista carrega ou grava.
+      // O ❤️ só vale para filme assistido.
+      b.elemento.disabled = (logado && esperando) || (b.acao === 'favorito' && !assistido);
+    });
+  }
+
+  // Chamada pelos eventos da lista e da conta.
+  function aoMudar() {
+    // A janela foi fechada ou já mostra outro filme: esta caixa não aparece mais.
+    // Para de ouvir, para os ouvintes não se acumularem a cada detalhe aberto.
+    const janela = caixa.closest('dialog');
+    if (!caixa.isConnected || !janela || !janela.open) {
+      document.removeEventListener('meusFilmesMudou', aoMudar);
+      document.removeEventListener('estadoDaListaMudou', aoMudar);
+      document.removeEventListener('contaMudou', aoMudar);
+      return;
+    }
+    redesenhar();
+  }
+
+  document.addEventListener('meusFilmesMudou', aoMudar);
+  document.addEventListener('estadoDaListaMudou', aoMudar);
+  document.addEventListener('contaMudou', aoMudar);
+  redesenhar();
   return caixa;
 }

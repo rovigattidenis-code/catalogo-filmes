@@ -1,70 +1,14 @@
-// Testes do armazenamento de "Meus filmes".
-var filmeValido = { id: 1, titulo: 'A', poster: null, ano: '2020', avaliacao: 'gostei', data: '2026-01-01T00:00:00Z' };
+// Testes do armazenamento no navegador: lista antiga e filtro de nota.
 
-teste('lerMeusFilmes vazio', () => {
+teste('lerListaAntiga', () => {
   localStorage.clear();
-  igual(lerMeusFilmes(), []);
-});
-
-teste('lerMeusFilmes corrompido', () => {
-  localStorage.clear();
+  igual(lerListaAntiga(), []);
   localStorage.setItem('meusFilmes', '{quebrado');
-  igual(lerMeusFilmes(), []);
-});
-
-teste('marcarFilme salva', () => {
-  localStorage.clear();
-  marcarFilme({ id: 1, titulo: 'A', poster: null, ano: '2020' }, 'gostei', '2026-01-01T00:00:00Z');
-  igual(lerMeusFilmes()[0].avaliacao, 'gostei');
-  igual(lerMeusFilmes().length, 1);
-});
-
-teste('marcarFilme troca a avaliação', () => {
-  localStorage.clear();
-  var filme = { id: 1, titulo: 'A', poster: null, ano: '2020' };
-  marcarFilme(filme, 'gostei', '2026-01-01T00:00:00Z');
-  marcarFilme(filme, 'naoGostei', '2026-01-02T00:00:00Z');
-  igual(lerMeusFilmes().length, 1);
-  igual(avaliacaoDe(1), 'naoGostei');
-});
-
-teste('desmarcarFilme', () => {
-  localStorage.clear();
-  marcarFilme({ id: 1, titulo: 'A', poster: null, ano: '2020' }, 'gostei', '2026-01-01T00:00:00Z');
-  desmarcarFilme(1);
-  igual(avaliacaoDe(1), null);
-});
-
-teste('salvarMeusFilmes devolve true quando salva', () => {
-  localStorage.clear();
-  igual(salvarMeusFilmes([filmeValido]), true);
-});
-
-teste('salvarMeusFilmes devolve false quando o navegador está cheio', () => {
-  localStorage.clear();
-  var original = localStorage.setItem;
-  localStorage.setItem = function () { throw new Error('cheio'); };
-  try {
-    igual(salvarMeusFilmes([filmeValido]), false);
-    marcarFilme({ id: 1, titulo: 'A', poster: null, ano: '2020' }, 'gostei');
-    igual(salvouMeusFilmes, false);
-  } finally {
-    localStorage.setItem = original;
-  }
-});
-
-teste('marcarFilme deixa salvouMeusFilmes verdadeiro quando dá certo', () => {
-  localStorage.clear();
-  marcarFilme({ id: 1, titulo: 'A', poster: null, ano: '2020' }, 'gostei');
-  igual(salvouMeusFilmes, true);
-});
-
-teste('lerMeusFilmes ignora itens que não são objetos', () => {
-  localStorage.clear();
-  localStorage.setItem('meusFilmes', JSON.stringify([null, 5, 'x', filmeValido]));
-  igual(lerMeusFilmes(), [filmeValido]);
-  localStorage.setItem('meusFilmes', '[null]');
-  igual(lerMeusFilmes(), []);
+  igual(lerListaAntiga(), []);
+  var antigo = { id: 1, titulo: 'A', poster: null, ano: '2020', avaliacao: 'gostei', data: '2026-01-01T00:00:00Z' };
+  localStorage.setItem('meusFilmes', JSON.stringify([antigo]));
+  igual(lerListaAntiga(), [antigo]);
+  igual(localStorage.getItem('meusFilmes') !== null, true); // não apaga
 });
 
 teste('filtro de nota começa desligado', function () {

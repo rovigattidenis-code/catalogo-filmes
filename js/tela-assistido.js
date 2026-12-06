@@ -1,47 +1,55 @@
-// ---------- Aba Meus filmes ----------
+// ---------- Aba Assistido ----------
 
-const telaMeus = {
+const telaAssistido = {
   montado: false,
-  mensagem: null,    // avisos da importação
-  secoes: null,      // onde ficam as duas listas
+  barra: null,       // botões Exportar / Importar / Baixar lista antiga
+  mensagem: null,    // avisos da importação (continua lá quando a lista se redesenha)
+  secoes: null,      // onde ficam as seções de filmes (ou o aviso de login/carregando/erro)
   campoArquivo: null
 };
 
-// Cria o cartão de um filme marcado, com os botões "Trocar" e "Remover".
-function criarCartaoMeuFilme(filme) {
+// Cria um botão pequeno do cartão. O clique não abre o detalhe.
+function criarBotaoDoCartao(texto, aoClicar) {
+  const botao = document.createElement('button');
+  botao.className = 'botao';
+  botao.textContent = texto;
+  botao.disabled = minhaLista.gravando; // um clique por vez
+  botao.dataset.desligaAoGravar = 'sim';
+  botao.addEventListener('click', function (evento) {
+    evento.stopPropagation(); // não abre o detalhe
+    aoClicar();
+  });
+  return botao;
+}
+
+// Cria o cartão de um filme assistido, com os botões "Trocar", "Remover" e ❤️.
+function criarCartaoAssistido(item) {
   // Converte para o formato do TMDB que o cartão do catálogo espera.
   const cartao = criarCartaoFilme({
-    id: filme.id,
-    title: filme.titulo,
-    poster_path: filme.poster,
-    release_date: filme.ano
+    id: item.id,
+    title: item.titulo,
+    poster_path: item.poster,
+    release_date: item.ano
   });
 
   const botoes = document.createElement('div');
   botoes.className = 'acoes-cartao';
 
-  const trocar = document.createElement('button');
-  trocar.className = 'botao';
-  trocar.textContent = 'Trocar';
-  trocar.addEventListener('click', function (evento) {
-    evento.stopPropagation(); // não abre o detalhe
-    const nova = filme.avaliacao === 'gostei' ? 'naoGostei' : 'gostei';
-    marcarFilme({ id: filme.id, titulo: filme.titulo, poster: filme.poster, ano: filme.ano }, nova);
-    avisarSeNaoSalvou(salvouMeusFilmes);
-    document.dispatchEvent(new Event('meusFilmesMudou'));
+  const trocar = criarBotaoDoCartao('Trocar', function () {
+    mudarFilme(item, item.avaliacao === 'gostei' ? 'naoGostei' : 'gostei');
   });
-
-  const remover = document.createElement('button');
-  remover.className = 'botao';
-  remover.textContent = 'Remover';
-  remover.addEventListener('click', function (evento) {
-    evento.stopPropagation();
-    desmarcarFilme(filme.id);
-    avisarSeNaoSalvou(salvouMeusFilmes);
-    document.dispatchEvent(new Event('meusFilmesMudou'));
+  // Clicar de novo na avaliação que já está marcada tira o filme da lista.
+  const remover = criarBotaoDoCartao('Remover', function () {
+    mudarFilme(item, item.avaliacao);
   });
+  const favorito = criarBotaoDoCartao('❤️', function () {
+    mudarFilme(item, 'favorito');
+  });
+  favorito.setAttribute('aria-label', 'Favorito');
+  favorito.setAttribute('aria-pressed', String(item.favorito));
+  favorito.classList.toggle('ativo', item.favorito);
 
-  botoes.append(trocar, remover);
+  botoes.append(trocar, remover, favorito);
   // Enter/espaço nos botões não devem abrir o detalhe (o cartão escuta o teclado).
   botoes.addEventListener('keydown', function (evento) { evento.stopPropagation(); });
   cartao.appendChild(botoes);
@@ -49,46 +57,69 @@ function criarCartaoMeuFilme(filme) {
 }
 
 // Cria uma seção ("👍 Gostei (n)") com a grade de cartões.
-function criarSecaoMeusFilmes(titulo, filmes) {
+function criarSecaoAssistido(titulo, itens) {
   const secao = document.createElement('div');
   const cabecalho = document.createElement('h2');
-  cabecalho.textContent = titulo + ' (' + filmes.length + ')';
+  cabecalho.textContent = titulo + ' (' + itens.length + ')';
   secao.appendChild(cabecalho);
 
   const grade = document.createElement('div');
   grade.className = 'grade';
-  filmes.forEach(function (filme) { grade.appendChild(criarCartaoMeuFilme(filme)); });
+  itens.forEach(function (item) { grade.appendChild(criarCartaoAssistido(item)); });
   secao.appendChild(grade);
   return secao;
 }
 
-// Desenha as listas de acordo com o que está salvo.
-function renderizarMeusFilmes() {
-  if (!telaMeus.montado) montarTelaMeusFilmes();
-  const lista = lerMeusFilmes();
-  telaMeus.secoes.textContent = '';
+// Escreve um texto simples no lugar das seções.
+function mostrarTextoNoAssistido(texto) {
+  const paragrafo = document.createElement('p');
+  paragrafo.textContent = texto;
+  telaAssistido.secoes.appendChild(paragrafo);
+}
 
-  if (lista.length === 0) {
-    const vazio = document.createElement('p');
-    vazio.textContent = 'Nenhum filme marcado ainda.';
-    telaMeus.secoes.appendChild(vazio);
+// Desenha a aba de acordo com o estado da lista.
+function renderizarAssistido() {
+  if (!telaAssistido.montado) montarTelaAssistido();
+  desenharBarraAssistido();
+  telaAssistido.secoes.textContent = '';
+  const estado = minhaLista.estado;
+
+  if (estado === 'semLogin') {
+    telaAssistido.mensagem.textContent = '';
+    mostrarTextoNoAssistido('Entre para ver sua lista');
+    const entrar = document.createElement('button');
+    entrar.className = 'botao botao-primario';
+    entrar.textContent = 'Entrar';
+    entrar.addEventListener('click', function () { abrirLogin(); });
+    telaAssistido.secoes.appendChild(entrar);
+    return;
+  }
+  if (estado === 'carregando') {
+    mostrarTextoNoAssistido('Carregando sua lista…');
+    return;
+  }
+  if (estado === 'erro') {
+    mostrarErroDaLista(telaAssistido.secoes);
     return;
   }
 
-  const gostei = lista.filter(function (f) { return f.avaliacao === 'gostei'; });
-  const naoGostei = lista.filter(function (f) { return f.avaliacao === 'naoGostei'; });
-  telaMeus.secoes.appendChild(criarSecaoMeusFilmes('👍 Gostei', gostei));
-  telaMeus.secoes.appendChild(criarSecaoMeusFilmes('👎 Não gostei', naoGostei));
+  const grupos = separarAssistidos(lerMeusFilmes());
+  if (grupos.favoritos.length + grupos.gostei.length + grupos.naoGostei.length === 0) {
+    mostrarTextoNoAssistido('Nenhum filme assistido ainda.');
+    return;
+  }
+  telaAssistido.secoes.appendChild(criarSecaoAssistido('❤️ Favoritos', grupos.favoritos));
+  telaAssistido.secoes.appendChild(criarSecaoAssistido('👍 Gostei', grupos.gostei));
+  telaAssistido.secoes.appendChild(criarSecaoAssistido('👎 Não gostei', grupos.naoGostei));
 }
 
-// Baixa a lista como meus-filmes.json.
-function exportarMeusFilmes() {
-  const texto = textoParaExportar(lerMeusFilmes());
+// Baixa um texto como arquivo .json.
+function baixarArquivo(texto, nomeDoArquivo) {
   const blob = new Blob([texto], { type: 'application/json' });
   const endereco = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = endereco;
-  link.download = 'meus-filmes.json';
+  link.download = nomeDoArquivo;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -96,75 +127,117 @@ function exportarMeusFilmes() {
   setTimeout(function () { URL.revokeObjectURL(endereco); }, 1000);
 }
 
-// Lê o arquivo escolhido e junta com a lista atual.
-function importarMeusFilmes(arquivo) {
+// Lê o arquivo escolhido, junta com a lista atual e grava no Supabase.
+function importarArquivo(arquivo) {
   const leitor = new FileReader();
-  leitor.onload = function () {
-    let importada = null;
+  leitor.onload = async function () {
+    let dados = null;
     try {
-      importada = JSON.parse(leitor.result);
+      dados = JSON.parse(leitor.result);
     } catch (erro) {
-      importada = null;
+      dados = null;
     }
-    if (importada === null || !listaEhValida(importada)) {
-      telaMeus.mensagem.textContent = 'Arquivo inválido. Sua lista não foi alterada.';
+    if (dados === null || !listaEhValida(dados)) {
+      telaAssistido.mensagem.textContent = 'Arquivo inválido. Sua lista não foi alterada.';
       return;
     }
-    const nova = juntarListas(lerMeusFilmes(), importada);
-    if (!salvarMeusFilmes(nova)) {
-      telaMeus.mensagem.textContent = 'Não foi possível salvar. O armazenamento do navegador está cheio.';
-      avisarSeNaoSalvou(false);
+    const nova = juntarListas(lerMeusFilmes(), normalizarImportada(dados));
+    const salvou = await importarItens(nova);
+    if (!salvou) {
+      telaAssistido.mensagem.textContent = 'Não foi possível salvar. Verifique sua internet.';
       return;
     }
-    telaMeus.mensagem.textContent = 'Lista importada: ' + nova.length + ' filmes no total.';
-    document.dispatchEvent(new Event('meusFilmesMudou'));
+    // Busca de novo para mostrar exatamente o que ficou no Supabase.
+    await carregarMinhaLista();
+    if (minhaLista.estado === 'pronta') {
+      telaAssistido.mensagem.textContent =
+        'Lista importada: ' + lerMeusFilmes().length + ' filmes no total.';
+    }
   };
   leitor.onerror = function () {
-    telaMeus.mensagem.textContent = 'Arquivo inválido. Sua lista não foi alterada.';
+    telaAssistido.mensagem.textContent = 'Arquivo inválido. Sua lista não foi alterada.';
   };
   leitor.readAsText(arquivo);
 }
 
-// Cria os botões e os espaços da aba (uma vez só).
-function montarTelaMeusFilmes() {
-  const secao = document.getElementById('aba-meus');
-  secao.textContent = '';
+// Redesenha a barra de botões. Exportar e Importar só aparecem com a lista pronta.
+function desenharBarraAssistido() {
+  const barra = telaAssistido.barra;
+  barra.textContent = '';
 
-  const barra = document.createElement('div');
-  barra.className = 'filtros';
+  if (minhaLista.estado === 'pronta') {
+    const exportar = document.createElement('button');
+    exportar.className = 'botao';
+    exportar.textContent = 'Exportar minha lista';
+    exportar.addEventListener('click', function () {
+      baixarArquivo(textoParaExportar(lerMeusFilmes()), 'meus-filmes.json');
+    });
 
-  const exportar = document.createElement('button');
-  exportar.className = 'botao';
-  exportar.textContent = 'Exportar minha lista';
-  exportar.addEventListener('click', exportarMeusFilmes);
+    const importar = document.createElement('button');
+    importar.className = 'botao';
+    importar.textContent = 'Importar lista';
+    importar.disabled = minhaLista.gravando;
+    importar.dataset.desligaAoGravar = 'sim';
+    importar.addEventListener('click', function () { telaAssistido.campoArquivo.click(); });
+    barra.append(exportar, importar);
+  }
 
-  const importar = document.createElement('button');
-  importar.className = 'botao';
-  importar.textContent = 'Importar lista';
-
-  telaMeus.campoArquivo = document.createElement('input');
-  telaMeus.campoArquivo.type = 'file';
-  telaMeus.campoArquivo.accept = '.json';
-  telaMeus.campoArquivo.hidden = true;
-  importar.addEventListener('click', function () { telaMeus.campoArquivo.click(); });
-  telaMeus.campoArquivo.addEventListener('change', function () {
-    const arquivo = telaMeus.campoArquivo.files[0];
-    if (arquivo) importarMeusFilmes(arquivo);
-    telaMeus.campoArquivo.value = ''; // permite importar o mesmo arquivo de novo
-  });
-
-  barra.append(exportar, importar, telaMeus.campoArquivo);
-  secao.appendChild(barra);
-
-  telaMeus.mensagem = document.createElement('p');
-  telaMeus.mensagem.className = 'nota-filtros';
-  secao.appendChild(telaMeus.mensagem);
-
-  telaMeus.secoes = document.createElement('div');
-  secao.appendChild(telaMeus.secoes);
-
-  telaMeus.montado = true;
+  // A lista antiga deste navegador (de antes do login) pode ser baixada e importada.
+  const antiga = lerListaAntiga();
+  if (antiga.length > 0) {
+    const baixarAntiga = document.createElement('button');
+    baixarAntiga.className = 'botao';
+    baixarAntiga.textContent = 'Baixar lista antiga deste navegador';
+    baixarAntiga.addEventListener('click', function () {
+      baixarArquivo(textoParaExportar(antiga), 'meus-filmes-antigo.json');
+    });
+    barra.appendChild(baixarAntiga);
+  }
 }
 
-// Quando algo muda (aqui ou no detalhe), redesenha a lista.
-document.addEventListener('meusFilmesMudou', renderizarMeusFilmes);
+// Cria os espaços da aba (uma vez só).
+function montarTelaAssistido() {
+  const secao = document.getElementById('aba-assistido');
+  secao.textContent = '';
+
+  telaAssistido.barra = document.createElement('div');
+  telaAssistido.barra.className = 'filtros';
+  secao.appendChild(telaAssistido.barra);
+
+  // O campo de arquivo fica fora da barra, que é redesenhada.
+  telaAssistido.campoArquivo = document.createElement('input');
+  telaAssistido.campoArquivo.type = 'file';
+  telaAssistido.campoArquivo.accept = '.json';
+  telaAssistido.campoArquivo.hidden = true;
+  telaAssistido.campoArquivo.addEventListener('change', function () {
+    const arquivo = telaAssistido.campoArquivo.files[0];
+    if (arquivo) importarArquivo(arquivo);
+    telaAssistido.campoArquivo.value = ''; // permite importar o mesmo arquivo de novo
+  });
+  secao.appendChild(telaAssistido.campoArquivo);
+
+  telaAssistido.mensagem = document.createElement('p');
+  telaAssistido.mensagem.className = 'nota-filtros';
+  secao.appendChild(telaAssistido.mensagem);
+
+  telaAssistido.secoes = document.createElement('div');
+  secao.appendChild(telaAssistido.secoes);
+
+  telaAssistido.montado = true;
+}
+
+// Quando a lista ou o estado muda (aqui ou no detalhe), redesenha a aba.
+document.addEventListener('meusFilmesMudou', renderizarAssistido);
+document.addEventListener('estadoDaListaMudou', function (evento) {
+  if (evento.detail && evento.detail.soGravando) {
+    // Só começou/terminou uma gravação: liga ou desliga os botões, sem redesenhar tudo.
+    if (!telaAssistido.montado) return;
+    document.querySelectorAll('#aba-assistido button').forEach(function (botao) {
+      if (botao.dataset.desligaAoGravar) {
+        botao.disabled = minhaLista.gravando;
+      }
+    });
+    return;
+  }
+  renderizarAssistido();
+});

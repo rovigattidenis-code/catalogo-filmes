@@ -1,64 +1,17 @@
-// Guarda a lista "Meus filmes" no localStorage do navegador.
-var CHAVE_MEUS_FILMES = 'meusFilmes';
+// Coisas guardadas no localStorage do navegador.
+// A lista de filmes agora fica no Supabase (js/minha-lista.js); aqui sobram
+// a leitura da lista antiga (para a pessoa baixar e importar) e o filtro de nota.
 
-// Lê a lista salva. Se não existir ou estiver quebrada, devolve lista vazia.
-function lerMeusFilmes() {
+// Lê a lista antiga "Meus filmes" que ficava neste navegador, sem apagá-la.
+// Se não existir ou estiver quebrada, devolve lista vazia.
+function lerListaAntiga() {
   try {
-    var lista = JSON.parse(localStorage.getItem(CHAVE_MEUS_FILMES));
+    var lista = JSON.parse(localStorage.getItem('meusFilmes'));
     if (!Array.isArray(lista)) return [];
-    // Ignora itens quebrados (null, número, texto...).
-    return lista.filter(function (f) { return f && typeof f === 'object'; });
+    return lista;
   } catch (erro) {
     return [];
   }
-}
-
-// Diz se o último salvamento (marcarFilme/desmarcarFilme) deu certo.
-var salvouMeusFilmes = true;
-
-// Salva a lista. Devolve true se deu certo, false se o navegador está sem espaço.
-function salvarMeusFilmes(lista) {
-  try {
-    localStorage.setItem(CHAVE_MEUS_FILMES, JSON.stringify(lista));
-    return true;
-  } catch (erro) {
-    return false;
-  }
-}
-
-// Mostra o aviso de armazenamento cheio. Devolve true se o aviso foi mostrado.
-function avisarSeNaoSalvou(salvou) {
-  if (salvou) return false;
-  alert('Não foi possível salvar. O armazenamento do navegador está cheio.');
-  return true;
-}
-
-// Marca um filme como 'gostei' ou 'naoGostei'. Troca a marcação anterior do mesmo filme.
-function marcarFilme(filme, avaliacao, agora) {
-  if (agora === undefined) agora = new Date().toISOString();
-  var lista = lerMeusFilmes().filter(function (f) { return f.id !== filme.id; });
-  lista.push({
-    id: filme.id,
-    titulo: filme.titulo,
-    poster: filme.poster,
-    ano: filme.ano,
-    avaliacao: avaliacao,
-    data: agora
-  });
-  salvouMeusFilmes = salvarMeusFilmes(lista);
-  return lista;
-}
-
-function desmarcarFilme(id) {
-  var lista = lerMeusFilmes().filter(function (f) { return f.id !== id; });
-  salvouMeusFilmes = salvarMeusFilmes(lista);
-  return lista;
-}
-
-// Devolve 'gostei', 'naoGostei' ou null se o filme não foi marcado.
-function avaliacaoDe(id) {
-  var achado = lerMeusFilmes().find(function (f) { return f.id === id; });
-  return achado ? achado.avaliacao : null;
 }
 
 // Lê a escolha do filtro "Só nota 8+". Só o texto '1' significa ligado.

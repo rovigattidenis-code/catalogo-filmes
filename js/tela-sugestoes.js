@@ -33,6 +33,36 @@ async function renderizarSugestoes() {
   const numero = ++telaSugestoes.numeroDoCalculo;
   telaSugestoes.desatualizada = false;
   const secao = document.getElementById('aba-sugestoes');
+
+  // Sem login: convida para entrar (a vitrine "Em alta" continua aparecendo em cima).
+  if (minhaLista.estado === 'semLogin') {
+    secao.textContent = '';
+    const caixa = document.createElement('div');
+    caixa.className = 'convite';
+    const chamada = document.createElement('h2');
+    chamada.textContent = 'Suas sugestões aparecem aqui';
+    const aviso = document.createElement('p');
+    aviso.textContent = 'Entre para receber sugestões a partir dos filmes que você assistiu.';
+    const botao = document.createElement('button');
+    botao.className = 'botao botao-primario';
+    botao.textContent = 'Entrar';
+    botao.addEventListener('click', function () { abrirLogin(); });
+    caixa.append(chamada, aviso, botao);
+    secao.appendChild(caixa);
+    return;
+  }
+  if (minhaLista.estado === 'carregando') {
+    secao.textContent = '';
+    const carregandoLista = document.createElement('p');
+    carregandoLista.textContent = 'Carregando sua lista…';
+    secao.appendChild(carregandoLista);
+    return;
+  }
+  if (minhaLista.estado === 'erro') {
+    mostrarErroDaLista(secao);
+    return;
+  }
+
   const meusFilmes = lerMeusFilmes();
 
   if (!meusFilmes.some(function (f) { return f.avaliacao === 'gostei'; })) {
@@ -94,4 +124,11 @@ document.addEventListener('filtroNotaMudou', function () {
 // Marcou ou desmarcou algo: a próxima vez que a aba abrir, recalcula.
 document.addEventListener('meusFilmesMudou', function () {
   telaSugestoes.desatualizada = true;
+});
+
+// A lista entrou, saiu, carregou ou deu erro: redesenha as sugestões.
+// Ignora quando só começou/terminou uma gravação (detail.soGravando).
+document.addEventListener('estadoDaListaMudou', function (evento) {
+  if (evento.detail && evento.detail.soGravando) return;
+  renderizarSugestoes();
 });

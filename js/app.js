@@ -17,7 +17,7 @@ document.querySelectorAll('.botao-aba').forEach(function (botao) {
 });
 
 limparCacheVencido(); // apaga do navegador o cache velho
-renderizarMeusFilmes();
+renderizarAssistido();
 mostrarAba('sugestoes');
 renderizarSugestoes();
 renderizarVitrine();

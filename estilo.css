@@ -507,6 +507,8 @@ dialog[open] { animation: janela-abre 0.25s ease-out; }
   color: #fff;
 }
 .botao-avaliacao.ativo:hover { background: var(--vermelho-escuro); }
+/* Desligado: enquanto a lista carrega ou grava, e o ❤️ de filme não assistido. */
+.botao-avaliacao:disabled, .acoes-cartao .botao:disabled { opacity: 0.45; cursor: default; }
 
 /* ---------- Área da conta (topo) ---------- */
 #conta {
@@ -546,8 +548,8 @@ dialog[open] { animation: janela-abre 0.25s ease-out; }
 .login-botoes .botao { flex: 1; }
 .login-botoes .botao:disabled { opacity: 0.5; cursor: default; }
 
-/* ---------- Aba Meus filmes ---------- */
-#aba-meus h2 { margin: 36px 0 14px; font-size: 1.375rem; }
+/* ---------- Aba Assistido ---------- */
+#aba-assistido h2 { margin: 36px 0 14px; font-size: 1.375rem; }
 .acoes-cartao { display: flex; gap: 6px; margin-top: 8px; }
 .acoes-cartao .botao { padding: 6px 10px; font-size: 0.8125rem; }
 

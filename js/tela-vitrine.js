@@ -99,7 +99,7 @@ function criarCabecalhoTop10(filtroLigado) {
     const novo = !lerFiltroNota(); // usa o valor salvo, não o de quando o botão foi desenhado
     botaoFiltro.setAttribute('aria-pressed', String(novo)); // reage na hora
     devolverFocoAoFiltro = document.activeElement === botaoFiltro;
-    avisarSeNaoSalvou(salvarFiltroNota(novo));
+    salvarFiltroNota(novo); // se não salvar, o filtro vale só até recarregar a página
     document.dispatchEvent(new Event('filtroNotaMudou'));
   });
   cabecalho.appendChild(botaoFiltro);
