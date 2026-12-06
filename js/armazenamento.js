@@ -61,38 +61,6 @@ function avaliacaoDe(id) {
   return achado ? achado.avaliacao : null;
 }
 
-// Confere se os dados (por exemplo de um arquivo importado) são uma lista correta.
-function listaEhValida(dados) {
-  if (!Array.isArray(dados)) return false;
-  return dados.every(function (f) {
-    return f !== null && typeof f === 'object' &&
-      typeof f.id === 'number' &&
-      typeof f.titulo === 'string' &&
-      (f.poster === null || typeof f.poster === 'string') &&
-      typeof f.ano === 'string' &&
-      (f.avaliacao === 'gostei' || f.avaliacao === 'naoGostei') &&
-      typeof f.data === 'string';
-  });
-}
-
-// Junta duas listas. Se o mesmo filme está nas duas, vence a marcação mais recente.
-function juntarListas(atual, importada) {
-  var resultado = atual.slice();
-  importada.forEach(function (novo) {
-    var posicao = resultado.findIndex(function (f) { return f.id === novo.id; });
-    if (posicao === -1) {
-      resultado.push(novo);
-    } else if (novo.data > resultado[posicao].data) {
-      resultado[posicao] = novo;
-    }
-  });
-  return resultado;
-}
-
-function textoParaExportar(lista) {
-  return JSON.stringify(lista, null, 2);
-}
-
 // Lê a escolha do filtro "Só nota 8+". Só o texto '1' significa ligado.
 function lerFiltroNota() {
   try {

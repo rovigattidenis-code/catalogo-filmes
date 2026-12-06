@@ -35,35 +35,6 @@ teste('desmarcarFilme', () => {
   igual(avaliacaoDe(1), null);
 });
 
-teste('listaEhValida', () => {
-  igual(listaEhValida([filmeValido]), true);
-  igual(listaEhValida([]), true);
-  igual(listaEhValida({}), false);
-  igual(listaEhValida([{ id: '1' }]), false);
-  igual(listaEhValida([Object.assign({}, filmeValido, { avaliacao: 'talvez' })]), false);
-});
-
-teste('juntarListas soma', () => {
-  var a = [Object.assign({}, filmeValido, { id: 1 })];
-  var b = [Object.assign({}, filmeValido, { id: 2 })];
-  igual(juntarListas(a, b).length, 2);
-});
-
-teste('juntarListas: a mais recente vence', () => {
-  var gostei = Object.assign({}, filmeValido, { avaliacao: 'gostei', data: '2026-01-01T00:00:00Z' });
-  var naoGostei = Object.assign({}, filmeValido, { avaliacao: 'naoGostei', data: '2026-02-01T00:00:00Z' });
-  var r1 = juntarListas([gostei], [naoGostei]);
-  igual(r1.length, 1);
-  igual(r1[0].avaliacao, 'naoGostei');
-  var r2 = juntarListas([naoGostei], [gostei]);
-  igual(r2.length, 1);
-  igual(r2[0].avaliacao, 'naoGostei');
-});
-
-teste('textoParaExportar', () => {
-  igual(JSON.parse(textoParaExportar([filmeValido])), [filmeValido]);
-});
-
 teste('salvarMeusFilmes devolve true quando salva', () => {
   localStorage.clear();
   igual(salvarMeusFilmes([filmeValido]), true);
