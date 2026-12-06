@@ -79,11 +79,11 @@ function criarDestaque(filme, posicao, outros) {
   return destaque;
 }
 
-// Fileira "Top 10" com os números grandes ao lado de cada pôster.
-function criarTop10(filmes, filtroLigado) {
-  const bloco = document.createElement('div');
-  bloco.className = 'grupo-sugestoes top10';
+// Marca que o botão do filtro tinha o foco quando foi clicado (a vitrine é redesenhada e o foco se perderia).
+let devolverFocoAoFiltro = false;
 
+// Cabeçalho do Top 10: título + botão "Só nota 8+".
+function criarCabecalhoTop10(filtroLigado) {
   const cabecalho = document.createElement('div');
   cabecalho.className = 'top10-cabecalho';
 
@@ -96,11 +96,28 @@ function criarTop10(filmes, filtroLigado) {
   botaoFiltro.textContent = 'Só nota 8+';
   botaoFiltro.setAttribute('aria-pressed', filtroLigado ? 'true' : 'false');
   botaoFiltro.addEventListener('click', function () {
-    avisarSeNaoSalvou(salvarFiltroNota(!filtroLigado));
+    const novo = !lerFiltroNota(); // usa o valor salvo, não o de quando o botão foi desenhado
+    botaoFiltro.setAttribute('aria-pressed', String(novo)); // reage na hora
+    devolverFocoAoFiltro = document.activeElement === botaoFiltro;
+    avisarSeNaoSalvou(salvarFiltroNota(novo));
     document.dispatchEvent(new Event('filtroNotaMudou'));
   });
   cabecalho.appendChild(botaoFiltro);
-  bloco.appendChild(cabecalho);
+  return cabecalho;
+}
+
+// Fileira "Top 10" com os números grandes ao lado de cada pôster.
+function criarTop10(filmes, filtroLigado) {
+  const bloco = document.createElement('div');
+  bloco.className = 'grupo-sugestoes top10';
+  bloco.appendChild(criarCabecalhoTop10(filtroLigado));
+
+  if (filtroLigado && filmes.length === 0) {
+    const vazio = document.createElement('p');
+    vazio.className = 'nota-filtros';
+    vazio.textContent = 'Nenhum filme em alta com nota acima de 8 agora.';
+    bloco.appendChild(vazio);
+  }
 
   const fileira = document.createElement('ol');
   fileira.className = 'fileira';
@@ -125,12 +142,23 @@ async function renderizarVitrine() {
   const numero = ++numeroDaVitrine;
   const vitrine = document.getElementById('vitrine');
   const ligado = lerFiltroNota();
+  const devolverFoco = devolverFocoAoFiltro; // só quem foi disparado pelo botão devolve o foco
+  devolverFocoAoFiltro = false;
+  // Depois de redesenhar, volta o foco para o botão novo (o antigo saiu da tela).
+  function devolverFocoSeNecessario() {
+    if (!devolverFoco) return;
+    const botao = vitrine.querySelector('.botao-filtro-nota');
+    if (botao) botao.focus();
+  }
   try {
     const filmes = await obterEmAlta({ soNotaAlta: ligado });
     if (numero !== numeroDaVitrine) return; // chegou atrasado: descarta
     const comImagens = filmes.filter(function (f) { return f.backdrop_path && f.poster_path; });
-    // Sem filtro e sem filmes com imagens: mantém a vitrine como está.
-    if (!ligado && comImagens.length === 0) return;
+    // Sem filtro e sem filmes com imagens: não desenha nada (e limpa um Top 10 filtrado que sobrou).
+    if (!ligado && comImagens.length === 0) {
+      vitrine.textContent = '';
+      return;
+    }
     vitrine.textContent = '';
     if (comImagens.length > 0) {
       const posicao = filmes.indexOf(comImagens[0]) + 1;
@@ -138,13 +166,17 @@ async function renderizarVitrine() {
     }
     // Com o filtro ligado o Top 10 sempre aparece (mesmo vazio), para dar para desligar.
     vitrine.appendChild(criarTop10(filmes.slice(0, 10), ligado));
+    devolverFocoSeNecessario();
   } catch (erro) {
     if (numero !== numeroDaVitrine) return;
     const caixa = document.createElement('div');
     caixa.className = 'vitrine-erro';
     vitrine.textContent = '';
+    // Com o filtro ligado, o cabeçalho com o botão fica acima do erro para dar para desligar.
+    if (ligado) vitrine.appendChild(criarCabecalhoTop10(true));
     vitrine.appendChild(caixa);
     mostrarErro(caixa, erro, renderizarVitrine);
+    devolverFocoSeNecessario();
   }
 }
 
