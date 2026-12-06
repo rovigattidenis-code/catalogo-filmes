@@ -69,7 +69,7 @@ teste('normalizarImportada converte o antigo e tira ids repetidos', () => {
 });
 teste('normalizarImportada compara datas com Date.parse', () => {
   var comZ = aplicarAcao(null, 'quero', filmeA, '2026-01-01T00:00:00Z');
-  var comMais = aplicarAcao(null, 'gostei', filmeA, '2026-01-01T00:00:01+00:00');
+  var comMais = aplicarAcao(null, 'gostei', filmeA, '2026-01-01T00:00:00.500+00:00');
   igual(normalizarImportada([comMais, comZ])[0].status, 'assistido');
 });
 teste('juntarListas: a mais recente vence', () => {
@@ -85,7 +85,7 @@ teste('juntarListas: soma filmes diferentes', () => {
 });
 teste('juntarListas compara datas com Date.parse (Z contra +00:00)', () => {
   var daApp = aplicarAcao(null, 'quero', filmeA, '2026-01-01T00:00:00Z');
-  var doBanco = aplicarAcao(null, 'gostei', filmeA, '2026-01-01T00:00:01+00:00');
+  var doBanco = aplicarAcao(null, 'gostei', filmeA, '2026-01-01T00:00:00.500+00:00');
   igual(juntarListas([daApp], [doBanco])[0].status, 'assistido');
 });
 teste('separarAssistidos e filmesQuero', () => {
