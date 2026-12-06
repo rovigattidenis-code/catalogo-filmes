@@ -92,3 +92,22 @@ function juntarListas(atual, importada) {
 function textoParaExportar(lista) {
   return JSON.stringify(lista, null, 2);
 }
+
+// Lê a escolha do filtro "Só nota 8+". Só o texto '1' significa ligado.
+function lerFiltroNota() {
+  try {
+    return localStorage.getItem('filtroNota8') === '1';
+  } catch (erro) {
+    return false;
+  }
+}
+
+// Guarda a escolha do filtro. Devolve true se deu certo.
+function salvarFiltroNota(ligado) {
+  try {
+    localStorage.setItem('filtroNota8', ligado ? '1' : '0');
+    return true;
+  } catch (erro) {
+    return false;
+  }
+}

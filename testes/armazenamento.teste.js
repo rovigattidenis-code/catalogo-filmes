@@ -95,3 +95,21 @@ teste('lerMeusFilmes ignora itens que não são objetos', () => {
   localStorage.setItem('meusFilmes', '[null]');
   igual(lerMeusFilmes(), []);
 });
+
+teste('filtro de nota começa desligado', function () {
+  localStorage.removeItem('filtroNota8');
+  igual(lerFiltroNota(), false);
+});
+
+teste('filtro de nota lembra ligado e desligado', function () {
+  igual(salvarFiltroNota(true), true);
+  igual(lerFiltroNota(), true);
+  salvarFiltroNota(false);
+  igual(lerFiltroNota(), false);
+});
+
+teste('filtro de nota com valor quebrado fica desligado', function () {
+  localStorage.setItem('filtroNota8', 'abc');
+  igual(lerFiltroNota(), false);
+  localStorage.removeItem('filtroNota8');
+});
