@@ -80,13 +80,27 @@ function criarDestaque(filme, posicao, outros) {
 }
 
 // Fileira "Top 10" com os números grandes ao lado de cada pôster.
-function criarTop10(filmes) {
+function criarTop10(filmes, filtroLigado) {
   const bloco = document.createElement('div');
   bloco.className = 'grupo-sugestoes top10';
 
+  const cabecalho = document.createElement('div');
+  cabecalho.className = 'top10-cabecalho';
+
   const titulo = document.createElement('h2');
-  titulo.textContent = 'Top 10 no streaming hoje';
-  bloco.appendChild(titulo);
+  titulo.textContent = filtroLigado ? 'Top 10 com nota 8+ no streaming hoje' : 'Top 10 no streaming hoje';
+  cabecalho.appendChild(titulo);
+
+  const botaoFiltro = document.createElement('button');
+  botaoFiltro.className = 'botao botao-filtro-nota';
+  botaoFiltro.textContent = 'Só nota 8+';
+  botaoFiltro.setAttribute('aria-pressed', filtroLigado ? 'true' : 'false');
+  botaoFiltro.addEventListener('click', function () {
+    avisarSeNaoSalvou(salvarFiltroNota(!filtroLigado));
+    document.dispatchEvent(new Event('filtroNotaMudou'));
+  });
+  cabecalho.appendChild(botaoFiltro);
+  bloco.appendChild(cabecalho);
 
   const fileira = document.createElement('ol');
   fileira.className = 'fileira';
@@ -105,17 +119,27 @@ function criarTop10(filmes) {
 }
 
 // Busca os filmes em alta e monta a vitrine.
+let numeroDaVitrine = 0; // sobe a cada desenho; resposta antiga é descartada
+
 async function renderizarVitrine() {
+  const numero = ++numeroDaVitrine;
   const vitrine = document.getElementById('vitrine');
+  const ligado = lerFiltroNota();
   try {
-    const filmes = await obterEmAlta();
+    const filmes = await obterEmAlta({ soNotaAlta: ligado });
+    if (numero !== numeroDaVitrine) return; // chegou atrasado: descarta
     const comImagens = filmes.filter(function (f) { return f.backdrop_path && f.poster_path; });
-    if (comImagens.length === 0) return;
-    const posicao = filmes.indexOf(comImagens[0]) + 1;
+    // Sem filtro e sem filmes com imagens: mantém a vitrine como está.
+    if (!ligado && comImagens.length === 0) return;
     vitrine.textContent = '';
-    vitrine.appendChild(criarDestaque(comImagens[0], posicao, comImagens.slice(1, 6)));
-    vitrine.appendChild(criarTop10(filmes.slice(0, 10)));
+    if (comImagens.length > 0) {
+      const posicao = filmes.indexOf(comImagens[0]) + 1;
+      vitrine.appendChild(criarDestaque(comImagens[0], posicao, comImagens.slice(1, 6)));
+    }
+    // Com o filtro ligado o Top 10 sempre aparece (mesmo vazio), para dar para desligar.
+    vitrine.appendChild(criarTop10(filmes.slice(0, 10), ligado));
   } catch (erro) {
+    if (numero !== numeroDaVitrine) return;
     const caixa = document.createElement('div');
     caixa.className = 'vitrine-erro';
     vitrine.textContent = '';
@@ -123,3 +147,8 @@ async function renderizarVitrine() {
     mostrarErro(caixa, erro, renderizarVitrine);
   }
 }
+
+// Ligou ou desligou o filtro de nota 8+: redesenha a vitrine.
+document.addEventListener('filtroNotaMudou', function () {
+  renderizarVitrine();
+});

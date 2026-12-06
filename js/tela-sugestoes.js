@@ -64,13 +64,18 @@ async function renderizarSugestoes() {
   secao.appendChild(carregando);
 
   try {
-    const grupos = await montarSugestoes(meusFilmes);
+    let grupos = await montarSugestoes(meusFilmes);
     if (numero !== telaSugestoes.numeroDoCalculo) return; // chegou atrasado: descarta
+
+    const filtroLigado = lerFiltroNota();
+    if (filtroLigado) grupos = filtrarGruposPorNota(grupos);
 
     secao.textContent = '';
     if (grupos.length === 0) {
       const vazio = document.createElement('p');
-      vazio.textContent = 'Nenhuma sugestão disponível em streaming agora. Marque mais filmes!';
+      vazio.textContent = filtroLigado
+        ? 'Nenhuma sugestão com nota acima de 8 agora. Desligue o filtro para ver todas.'
+        : 'Nenhuma sugestão disponível em streaming agora. Marque mais filmes!';
       secao.appendChild(vazio);
       return;
     }
@@ -80,6 +85,11 @@ async function renderizarSugestoes() {
     mostrarErro(secao, erro, renderizarSugestoes);
   }
 }
+
+// Ligou ou desligou o filtro de nota 8+: redesenha (as recomendações estão em cache).
+document.addEventListener('filtroNotaMudou', function () {
+  renderizarSugestoes();
+});
 
 // Marcou ou desmarcou algo: a próxima vez que a aba abrir, recalcula.
 document.addEventListener('meusFilmesMudou', function () {
