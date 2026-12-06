@@ -325,22 +325,50 @@ teste('obterEmAlta monta a busca e guarda só os campos que a tela usa', async f
   const json = {
     results: [{
       id: 1, title: 'A', overview: 'S', poster_path: '/p.jpg', backdrop_path: '/b.jpg',
-      release_date: '2024-01-01', vote_average: 7.5, popularity: 99, genre_ids: [28]
+      release_date: '2024-01-01', vote_average: 7.5, vote_count: 300, popularity: 99, genre_ids: [28]
     }]
   };
   await apiComFetchFalso(apiFetchQueResponde(json, urls), async function () {
     igual(await obterEmAlta(), [{
       id: 1, title: 'A', overview: 'S', poster_path: '/p.jpg', backdrop_path: '/b.jpg',
-      release_date: '2024-01-01', vote_average: 7.5
+      release_date: '2024-01-01', vote_average: 7.5, vote_count: 300
     }]);
   });
   const url = urls[0];
+  verdadeiro(!url.includes('vote_average.gte'));
   verdadeiro(url.includes('/discover/movie?'));
   verdadeiro(url.includes('watch_region=BR'));
   verdadeiro(url.includes('with_watch_monetization_types=flatrate%7Cfree%7Cads'));
   verdadeiro(url.includes('sort_by=popularity.desc'));
   verdadeiro(url.includes('page=1'));
   verdadeiro(!url.includes('with_watch_providers'));
+});
+
+teste('obterEmAlta com soNotaAlta pede nota e votos e filtra > 8', async function () {
+  localStorage.removeItem('cache:emAlta:nota8');
+  const urls = [];
+  const json = { results: [
+    { id: 1, title: 'A', vote_average: 8.0, vote_count: 900 },
+    { id: 2, title: 'B', vote_average: 8.6, vote_count: 900 }
+  ] };
+  await apiComFetchFalso(apiFetchQueResponde(json, urls), async function () {
+    const filmes = await obterEmAlta({ soNotaAlta: true });
+    igual(filmes.map(function (f) { return f.id; }), [2]);
+  });
+  verdadeiro(urls[0].includes('vote_average.gte=8'));
+  verdadeiro(urls[0].includes('vote_count.gte=200'));
+});
+
+teste('obterEmAlta guarda cada modo num cache separado', async function () {
+  localStorage.removeItem('cache:emAlta');
+  localStorage.removeItem('cache:emAlta:nota8');
+  const urls = [];
+  await apiComFetchFalso(apiFetchQueResponde({ results: [] }, urls), async function () {
+    await obterEmAlta();
+    await obterEmAlta({ soNotaAlta: true });
+    await obterEmAlta({ soNotaAlta: true });
+    igual(urls.length, 2);
+  });
 });
 
 teste('obterEmAlta usa o cache', async function () {

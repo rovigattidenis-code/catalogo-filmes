@@ -181,17 +181,25 @@ async function descobrirFilmes({ servicoIds, generoId, pagina }) {
 
 // Filmes mais populares no streaming do Brasil hoje (com cache de 24h).
 // Usado no destaque do topo e no Top 10.
-async function obterEmAlta() {
-  const guardado = lerCache('emAlta');
+// Com { soNotaAlta: true }, pede à API só filmes com nota e votos mínimos e
+// ainda confere a regra da nota 8+; esse modo tem cache próprio.
+async function obterEmAlta({ soNotaAlta } = {}) {
+  const chave = soNotaAlta ? 'emAlta:nota8' : 'emAlta';
+  const guardado = lerCache(chave);
   if (guardado !== null) return guardado;
-  const dados = await chamarTmdb('/discover/movie', {
+  const parametros = {
     watch_region: 'BR',
     with_watch_monetization_types: 'flatrate|free|ads',
     sort_by: 'popularity.desc',
     page: 1
-  });
+  };
+  if (soNotaAlta) {
+    parametros['vote_average.gte'] = NOTA_MINIMA;
+    parametros['vote_count.gte'] = VOTOS_MINIMOS;
+  }
+  const dados = await chamarTmdb('/discover/movie', parametros);
   // Guarda só os campos que a tela usa.
-  const filmes = dados.results.map(function (f) {
+  let filmes = dados.results.map(function (f) {
     return {
       id: f.id,
       title: f.title,
@@ -199,10 +207,12 @@ async function obterEmAlta() {
       poster_path: f.poster_path,
       backdrop_path: f.backdrop_path,
       release_date: f.release_date,
-      vote_average: f.vote_average
+      vote_average: f.vote_average,
+      vote_count: f.vote_count
     };
   });
-  salvarCache('emAlta', filmes);
+  if (soNotaAlta) filmes = filmes.filter(passaNoFiltroNota);
+  salvarCache(chave, filmes);
   return filmes;
 }
 
