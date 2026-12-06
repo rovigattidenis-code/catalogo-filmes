@@ -88,6 +88,26 @@ teste('juntarListas compara datas com Date.parse (Z contra +00:00)', () => {
   var doBanco = aplicarAcao(null, 'gostei', filmeA, '2026-01-01T00:00:00.500+00:00');
   igual(juntarListas([daApp], [doBanco])[0].status, 'assistido');
 });
+teste('itensQueMudam: só filmes novos ou mais recentes', () => {
+  var filmeB = { id: 2, titulo: 'B', poster: null, ano: '' };
+  var filmeC = { id: 3, titulo: 'C', poster: null, ano: '' };
+  var atualA = aplicarAcao(null, 'naoGostei', filmeA, T2);   // na lista, mais novo
+  var atualB = aplicarAcao(null, 'quero', filmeB, T1);       // na lista, mais velho
+  var importadoA = aplicarAcao(null, 'gostei', filmeA, T1);  // perde: mais velho
+  var importadoB = aplicarAcao(null, 'gostei', filmeB, T2);  // ganha: mais novo
+  var importadoC = aplicarAcao(null, 'gostei', filmeC, T1);  // ganha: filme novo
+  igual(itensQueMudam([atualA, atualB], [importadoA, importadoB, importadoC]), [importadoB, importadoC]);
+});
+teste('itensQueMudam: nada muda com a mesma data ou lista vazia', () => {
+  var a = aplicarAcao(null, 'gostei', filmeA, T1);
+  igual(itensQueMudam([a], [aplicarAcao(null, 'naoGostei', filmeA, T1)]), []);
+  igual(itensQueMudam([a], []), []);
+});
+teste('itensQueMudam compara datas com Date.parse (Z contra +00:00)', () => {
+  var doBanco = aplicarAcao(null, 'quero', filmeA, '2026-01-01T00:00:00.500+00:00');
+  var importado = aplicarAcao(null, 'gostei', filmeA, '2026-01-01T00:00:00Z');
+  igual(itensQueMudam([doBanco], [importado]), []);
+});
 teste('separarAssistidos e filmesQuero', () => {
   var g = aplicarAcao(null, 'gostei', { id: 1, titulo: 'A', poster: null, ano: '' }, T1);
   var filmeB = { id: 2, titulo: 'B', poster: null, ano: '' };

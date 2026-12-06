@@ -141,8 +141,19 @@ function importarArquivo(arquivo) {
       telaAssistido.mensagem.textContent = 'Arquivo inválido. Sua lista não foi alterada.';
       return;
     }
-    const nova = juntarListas(lerMeusFilmes(), normalizarImportada(dados));
-    const salvou = await importarItens(nova);
+    const atual = lerMeusFilmes();
+    const importada = normalizarImportada(dados);
+    const total = juntarListas(atual, importada).length;
+    const mensagemFinal = 'Lista importada: ' + total + ' filmes no total.';
+    // Só manda os filmes que ganham da lista atual. Os outros não são reenviados,
+    // para não trocar no Supabase uma marcação mais nova (feita em outro aparelho)
+    // por uma cópia velha que está na memória desta aba.
+    const mudam = itensQueMudam(atual, importada);
+    if (mudam.length === 0) {
+      telaAssistido.mensagem.textContent = mensagemFinal;
+      return;
+    }
+    const salvou = await importarItens(mudam);
     if (!salvou) {
       telaAssistido.mensagem.textContent = 'Não foi possível salvar. Verifique sua internet.';
       return;
@@ -150,8 +161,7 @@ function importarArquivo(arquivo) {
     // Busca de novo para mostrar exatamente o que ficou no Supabase.
     await carregarMinhaLista();
     if (minhaLista.estado === 'pronta') {
-      telaAssistido.mensagem.textContent =
-        'Lista importada: ' + lerMeusFilmes().length + ' filmes no total.';
+      telaAssistido.mensagem.textContent = mensagemFinal;
     }
   };
   leitor.onerror = function () {

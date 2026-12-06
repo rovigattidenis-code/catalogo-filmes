@@ -127,6 +127,16 @@ function juntarListas(atual, importada) {
   return resultado;
 }
 
+// Dos itens importados, devolve só os que ganham da lista atual na junção:
+// filmes que não estão na lista, ou que estão com uma data mais antiga.
+// Na importação só esses vão para o Supabase; os outros ficam como estão lá.
+function itensQueMudam(atual, importada) {
+  return importada.filter(function (novo) {
+    var existente = atual.find(function (f) { return f.id === novo.id; });
+    return !existente || ehMaisRecente(novo.data, existente.data);
+  });
+}
+
 function textoParaExportar(lista) {
   return JSON.stringify(lista, null, 2);
 }

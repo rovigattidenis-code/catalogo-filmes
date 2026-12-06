@@ -122,7 +122,8 @@ async function mudarFilme(filme, acao) {
 }
 
 // Grava vários itens de uma vez (usado pela importação). Devolve true se salvou.
-// Os itens não podem repetir o mesmo id (juntarListas e normalizarImportada já garantem).
+// Os itens não podem repetir o mesmo id (normalizarImportada já garante).
+// A tela manda só os itens que mudam (itensQueMudam), nunca a lista inteira.
 async function importarItens(itens) {
   if (minhaLista.estado !== 'pronta' || minhaLista.gravando) return false;
   var idNoInicio = idDoUsuario();
