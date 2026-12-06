@@ -163,3 +163,25 @@ teste('montarSugestoes: usa só os 20 "não gostei" mais recentes', async functi
   igual(naoGostei.length, 20);
   igual(naoGostei, [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]);
 });
+
+teste('passaNoFiltroNota: acima de 8 com 200+ votos', function () {
+  igual(passaNoFiltroNota({ vote_average: 8.1, vote_count: 200 }), true);
+  igual(passaNoFiltroNota({ vote_average: 8, vote_count: 5000 }), false);   // 8,0 exato não passa
+  igual(passaNoFiltroNota({ vote_average: 9.5, vote_count: 12 }), false);  // poucos votos
+  igual(passaNoFiltroNota({ vote_average: 8.5 }), false);                   // sem vote_count
+  igual(passaNoFiltroNota({}), false);
+});
+
+teste('filtrarGruposPorNota tira filmes e grupos vazios', function () {
+  const alto = { id: 1, vote_average: 8.4, vote_count: 900 };
+  const baixo = { id: 2, vote_average: 6.0, vote_count: 900 };
+  const grupos = [
+    { origem: { id: 10 }, filmes: [alto, baixo] },
+    { origem: { id: 11 }, filmes: [baixo] }
+  ];
+  const r = filtrarGruposPorNota(grupos);
+  igual(r.length, 1);
+  igual(r[0].origem.id, 10);
+  igual(r[0].filmes.map(function (f) { return f.id; }), [1]);
+  igual(grupos[0].filmes.length, 2); // não altera o original
+});

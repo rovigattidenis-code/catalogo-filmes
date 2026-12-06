@@ -108,3 +108,23 @@ async function montarSugestoes(meusFilmes, fontes = { obterRecomendacoes, obterO
 
   return agruparSugestoes(candidatos, gostei, provedores);
 }
+
+// Filtro "Só nota 8+": nota acima de 8 e votos suficientes para a nota valer.
+const NOTA_MINIMA = 8;
+const VOTOS_MINIMOS = 200;
+
+function passaNoFiltroNota(filme) {
+  return typeof filme.vote_average === 'number' &&
+    typeof filme.vote_count === 'number' &&
+    filme.vote_average > NOTA_MINIMA &&
+    filme.vote_count >= VOTOS_MINIMOS;
+}
+
+// Devolve grupos novos só com os filmes que passam; grupos vazios saem.
+function filtrarGruposPorNota(grupos) {
+  return grupos
+    .map(function (g) {
+      return { origem: g.origem, filmes: g.filmes.filter(passaNoFiltroNota) };
+    })
+    .filter(function (g) { return g.filmes.length > 0; });
+}
