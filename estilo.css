@@ -508,6 +508,44 @@ dialog[open] { animation: janela-abre 0.25s ease-out; }
 }
 .botao-avaliacao.ativo:hover { background: var(--vermelho-escuro); }
 
+/* ---------- Área da conta (topo) ---------- */
+#conta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto; /* empurra para a direita do cabeçalho */
+}
+#conta .botao { padding: 6px 14px; font-size: 0.875rem; }
+.conta-email {
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--apagado);
+  font-size: 0.875rem;
+}
+
+/* ---------- Janela de login ---------- */
+#login { width: min(400px, 94vw); }
+.login-corpo { padding: 32px; }
+.login-corpo h2 { margin: 0 0 8px; }
+.login-aviso { margin: 0 0 16px; color: var(--apagado); }
+.login-corpo form { display: flex; flex-direction: column; gap: 14px; }
+.login-corpo label { display: flex; flex-direction: column; gap: 6px; color: var(--apagado); font-size: 0.875rem; }
+.login-corpo input {
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+}
+.login-corpo input:focus { border-color: var(--apagado); outline: none; }
+.login-mensagem { min-height: 1.4em; margin: 0; color: var(--texto); font-size: 0.9375rem; }
+.login-botoes { display: flex; gap: 10px; }
+.login-botoes .botao { flex: 1; }
+.login-botoes .botao:disabled { opacity: 0.5; cursor: default; }
+
 /* ---------- Aba Meus filmes ---------- */
 #aba-meus h2 { margin: 36px 0 14px; font-size: 1.375rem; }
 .acoes-cartao { display: flex; gap: 6px; margin-top: 8px; }
