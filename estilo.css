@@ -90,6 +90,10 @@ nav { display: flex; gap: clamp(12px, 2.5vw, 28px); flex-wrap: wrap; }
   font-weight: 700;
   border-bottom-color: var(--vermelho);
 }
+/* Abas das listas (Quero assistir e Assistido): texto vermelho, ativas ou não. */
+.botao-aba.aba-vermelha,
+.botao-aba.aba-vermelha.ativa { color: var(--vermelho); }
+.botao-aba.aba-vermelha:hover { color: #ff3b46; } /* um vermelho mais claro, legível no fundo escuro */
 
 /* ---------- Destaque do topo (o mosaico) ---------- */
 .destaque {
@@ -563,7 +567,10 @@ footer p { margin: 4px 0; }
 
 /* ---------- Telas pequenas ---------- */
 @media (max-width: 720px) {
-  header { flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+  /* Linha 1: logo + Entrar. Linha 2 (e 3, se precisar): as abas, que quebram sem cobrir o Entrar. */
+  header { flex-wrap: wrap; gap: 8px 12px; padding-top: 12px; padding-bottom: 12px; }
+  header nav { order: 3; width: 100%; }
+  #conta { min-width: 0; }
   #vitrine[hidden] + main { padding-top: 124px; }
   /* O cabeçalho fica mais alto no celular: a vitrine vazia e o erro descem junto. */
   #vitrine:empty { height: 124px; }

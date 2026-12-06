@@ -1,4 +1,4 @@
-// Controle das abas. nome: 'sugestoes' | 'catalogo' | 'assistido'
+// Controle das abas. nome: 'sugestoes' | 'catalogo' | 'quero' | 'assistido'
 function mostrarAba(nome) {
   document.querySelectorAll('main section').forEach(function (secao) {
     secao.hidden = secao.id !== 'aba-' + nome;
@@ -122,6 +122,21 @@ function criarCartaoFilme(filme) {
     }
   });
   return cartao;
+}
+
+// Cria um botão pequeno do cartão (usado nas abas Quero assistir e Assistido).
+// O clique não abre o detalhe.
+function criarBotaoDoCartao(texto, aoClicar) {
+  const botao = document.createElement('button');
+  botao.className = 'botao';
+  botao.textContent = texto;
+  botao.disabled = minhaLista.gravando; // um clique por vez
+  botao.dataset.desligaAoGravar = 'sim';
+  botao.addEventListener('click', function (evento) {
+    evento.stopPropagation(); // não abre o detalhe
+    aoClicar();
+  });
+  return botao;
 }
 
 // Busca "onde assistir" de cada cartão, 5 por vez, e preenche o espaço .servicos.

@@ -8,20 +8,6 @@ const telaAssistido = {
   campoArquivo: null
 };
 
-// Cria um botão pequeno do cartão. O clique não abre o detalhe.
-function criarBotaoDoCartao(texto, aoClicar) {
-  const botao = document.createElement('button');
-  botao.className = 'botao';
-  botao.textContent = texto;
-  botao.disabled = minhaLista.gravando; // um clique por vez
-  botao.dataset.desligaAoGravar = 'sim';
-  botao.addEventListener('click', function (evento) {
-    evento.stopPropagation(); // não abre o detalhe
-    aoClicar();
-  });
-  return botao;
-}
-
 // Cria o cartão de um filme assistido, com os botões "Trocar", "Remover" e ❤️.
 function criarCartaoAssistido(item) {
   // Converte para o formato do TMDB que o cartão do catálogo espera.
