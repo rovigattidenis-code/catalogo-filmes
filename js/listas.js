@@ -75,11 +75,12 @@ function listaEhValida(dados) {
   if (!Array.isArray(dados)) return false;
   return dados.every(function (f) {
     if (f === null || typeof f !== 'object') return false;
-    var basicoOk = typeof f.id === 'number' &&
+    var basicoOk = Number.isInteger(f.id) &&
       typeof f.titulo === 'string' &&
       (f.poster === null || typeof f.poster === 'string') &&
       typeof f.ano === 'string' &&
-      typeof f.data === 'string';
+      typeof f.data === 'string' &&
+      !isNaN(Date.parse(f.data));
     if (!basicoOk) return false;
 
     var avaliacaoOk = f.avaliacao === 'gostei' || f.avaliacao === 'naoGostei';

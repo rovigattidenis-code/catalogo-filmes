@@ -111,6 +111,8 @@ function abrirLogin(aviso) {
   botaoCriar.addEventListener('click', async function () {
     if (!formulario.reportValidity()) return; // e-mail ou senha vazios/inválidos
     if (await tentar(criarConta)) {
+      // Continua desativado: clicar de novo gastaria o limite de e-mails do Supabase.
+      botaoCriar.disabled = true;
       mensagem.textContent = 'Enviamos um link para seu e-mail. Clique nele e depois entre aqui.';
     }
   });

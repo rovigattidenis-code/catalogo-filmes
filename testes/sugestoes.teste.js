@@ -185,3 +185,11 @@ teste('filtrarGruposPorNota tira filmes e grupos vazios', function () {
   igual(r[0].filmes.map(function (f) { return f.id; }), [1]);
   igual(grupos[0].filmes.length, 2); // não altera o original
 });
+
+teste('maisRecentePrimeiro compara o instante, não o texto', function () {
+  // Como texto, '...00Z' vem depois de '...00.500+00:00'; como hora, é o contrário.
+  const velho = { data: '2026-01-01T00:00:00Z' };
+  const novo = { data: '2026-01-01T00:00:00.500+00:00' };
+  igual([velho, novo].sort(maisRecentePrimeiro), [novo, velho]);
+  igual([novo, velho].sort(maisRecentePrimeiro), [novo, velho]);
+});

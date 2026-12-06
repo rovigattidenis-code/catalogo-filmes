@@ -72,6 +72,9 @@ function mensagemDeErroDaConta(erro) {
   if (codigo === 'email_not_confirmed') {
     return 'Confirme seu e-mail antes de entrar. Procure o link na sua caixa de entrada.';
   }
+  if (codigo === 'over_email_send_rate_limit') {
+    return 'Muitos e-mails enviados. Espere alguns minutos e tente de novo.';
+  }
   if ((erro && erro.name === 'AuthRetryableFetchError') || erro instanceof TypeError) {
     return 'Sem internet. Tente de novo.';
   }

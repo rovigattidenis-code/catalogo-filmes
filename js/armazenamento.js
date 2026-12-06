@@ -8,7 +8,8 @@ function lerListaAntiga() {
   try {
     var lista = JSON.parse(localStorage.getItem('meusFilmes'));
     if (!Array.isArray(lista)) return [];
-    return lista;
+    // Ignora o que não for objeto (null, número, texto).
+    return lista.filter(function (f) { return f && typeof f === 'object'; });
   } catch (erro) {
     return [];
   }

@@ -571,10 +571,11 @@ footer p { margin: 4px 0; }
   header { flex-wrap: wrap; gap: 8px 12px; padding-top: 12px; padding-bottom: 12px; }
   header nav { order: 3; width: 100%; }
   #conta { min-width: 0; }
-  #vitrine[hidden] + main { padding-top: 124px; }
-  /* O cabeçalho fica mais alto no celular: a vitrine vazia e o erro descem junto. */
-  #vitrine:empty { height: 124px; }
-  .vitrine-erro { padding-top: 136px; }
+  #vitrine[hidden] + main { padding-top: var(--altura-topo, 124px); }
+  /* O cabeçalho fica mais alto no celular: a vitrine vazia e o erro descem junto.
+     --altura-topo é medida pelo js/app.js (124px é só o valor de reserva). */
+  #vitrine:empty { height: var(--altura-topo, 124px); }
+  .vitrine-erro { padding-top: calc(var(--altura-topo, 124px) + 12px); }
 
   /* No celular a imagem aparece inteira (16:9) abaixo do cabeçalho, e o texto vem embaixo dela.
      Imagem, sombra e mosaico ocupam a mesma casa (1/1) do grid; o texto fica na linha de baixo. */

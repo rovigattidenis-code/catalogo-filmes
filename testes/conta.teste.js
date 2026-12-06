@@ -8,6 +8,7 @@ teste('mensagemDeErroDaConta traduz os erros comuns', () => {
   igual(mensagemDeErroDaConta({ code: 'email_not_confirmed' }), 'Confirme seu e-mail antes de entrar. Procure o link na sua caixa de entrada.');
   igual(mensagemDeErroDaConta({ name: 'AuthRetryableFetchError' }), 'Sem internet. Tente de novo.');
   igual(mensagemDeErroDaConta(new TypeError('Failed to fetch')), 'Sem internet. Tente de novo.');
+  igual(mensagemDeErroDaConta({ code: 'over_email_send_rate_limit' }), 'Muitos e-mails enviados. Espere alguns minutos e tente de novo.');
   igual(mensagemDeErroDaConta({ code: 'outra_coisa' }), 'Não foi possível entrar. Tente de novo.');
 });
 teste('trocarUsuario só avisa quando o id muda', () => {

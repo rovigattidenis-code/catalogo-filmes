@@ -21,6 +21,13 @@ O login e as listas (Quero assistir, Assistido e Favoritos) usam o Supabase, gra
 2. Abra **SQL Editor**, cole o conteúdo do arquivo `supabase/criar-tabela.sql` e clique em **Run**.
 3. Em **Authentication → URL Configuration → Site URL**, coloque o endereço do app no GitHub Pages: `https://rovigattidenis-code.github.io/catalogo-filmes/` (confirme o endereço no repositório, em **Settings → Pages**).
 4. Em **Project Settings → API**, copie a **Project URL** e a chave **anon / publishable** e cole no `config.js`, em `SUPABASE_URL` e `SUPABASE_CHAVE`. Nunca use a chave `service_role`.
+5. Depois de preencher o `config.js`, faça commit e push dele: o site publicado no GitHub Pages só recebe as chaves assim. A chave anon/publishable foi feita para ser pública; quem protege os dados é a RLS (as regras criadas pelo `supabase/criar-tabela.sql`). Nunca coloque a chave `service_role` nesse arquivo.
+
+**Ordem para publicar:** configure o Supabase e o `config.js` ANTES de publicar esta versão. Se publicar antes, quem visitar o site não conseguirá salvar seus filmes.
+
+**E-mails:** o envio de e-mails embutido do Supabase permite só alguns por hora. Se ao criar a conta aparecer um aviso para esperar, espere um pouco e tente de novo.
+
+**Trazer a lista antiga:** na aba Assistido, clique em "Baixar lista antiga deste navegador" (no mesmo navegador onde você usava o app antes), depois clique em Entrar e, por fim, em "Importar lista".
 
 ## Créditos
 

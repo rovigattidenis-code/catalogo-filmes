@@ -58,7 +58,8 @@ function agruparSugestoes(candidatos, gostei, provedores) {
 }
 
 function maisRecentePrimeiro(a, b) {
-  return a.data < b.data ? 1 : (a.data > b.data ? -1 : 0);
+  // Compara o instante (não o texto): '...Z' e '...+00:00' são escritas diferentes.
+  return Date.parse(b.data) - Date.parse(a.data);
 }
 
 // Faz o fluxo completo. "fontes" existe para os testes trocarem a rede.

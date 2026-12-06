@@ -58,6 +58,15 @@ teste('listaEhValida aceita o formato novo e o antigo', () => {
   igual(listaEhValida([Object.assign(aplicarAcao(null, 'gostei', filmeA, T1), { avaliacao: null })]), false);
   igual(listaEhValida([{ id: 1, titulo: 'A', poster: null, ano: '2020', avaliacao: 'talvez', data: T1 }]), false);
 });
+teste('listaEhValida rejeita data que não é data e id que não é inteiro', () => {
+  var antigo = { id: 1, titulo: 'A', poster: null, ano: '2020', avaliacao: 'gostei', data: T1 };
+  igual(listaEhValida([Object.assign({}, antigo, { data: 'abc' })]), false);
+  igual(listaEhValida([Object.assign({}, antigo, { id: 1.5 })]), false);
+  var novo = aplicarAcao(null, 'quero', filmeA, T1);
+  igual(listaEhValida([Object.assign({}, novo, { data: 'abc' })]), false);
+  igual(listaEhValida([Object.assign({}, novo, { id: 1.5 })]), false);
+  igual(listaEhValida([antigo, novo]), true);
+});
 teste('normalizarImportada converte o antigo e tira ids repetidos', () => {
   var antigo = { id: 1, titulo: 'A', poster: null, ano: '2020', avaliacao: 'naoGostei', data: T1 };
   var novo = aplicarAcao(null, 'quero', filmeA, T2);
